@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# git pre-commit · รัน .ci/check.js เฉพาะไฟล์ที่ staged · ❌ = ยกเลิก commit
+# เปิดใช้ครั้งเดียวต่อ clone:  git config core.hooksPath .githooks
+# ข้ามได้เฉพาะเมื่อผู้ใช้สั่งเอง: git commit --no-verify (GitHub Actions ยังตรวจซ้ำอีกชั้น)
+root=$(git rev-parse --show-toplevel) || exit 0
+[ -f "$root/.ci/check.js" ] || exit 0
+files=()
+while IFS= read -r -d '' p; do files+=("$root/$p"); done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+[ ${#files[@]} -eq 0 ] && exit 0
+if ! out=$(node "$root/.ci/check.js" "${files[@]}" 2>&1); then
+  printf '%s\n' "$out" "" "⛔ ยกเลิก commit — แก้ตามตารางด้านบน (ข้อยกเว้นที่ผู้ใช้อนุมัติใส่ใน .ci/allow.txt)" >&2
+  exit 1
+fi
+exit 0
