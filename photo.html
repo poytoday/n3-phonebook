@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>รูปพนักงาน · N3 Connect</title>
+<!-- I-46 รูปพนักงาน (งานบุคลากร · แชต ERP) · ไม่มีข้อมูลรายชื่อในไฟล์นี้ — ทุกอย่างมาจากบอทหลังตรวจ ID token + สิทธิ์ฝั่งเซิร์ฟเวอร์
+     ถ่ายจากกล้องสดเท่านั้น (สำรอง input capture=user) · ต้องยินยอม PDPA + อนุญาตตำแหน่งก่อน · เวลาบนรูป = เวลาเซิร์ฟเวอร์
+     แสดงผลด้วย x-text เท่านั้น (ห้าม innerHTML / x-html) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.17.5/cdn.min.js" integrity="sha512-6KnFhHgmSX+kDsTz55gSTvN6Q7LnjIregXoc1Tz/wvv2TLjJQ41zneZbAiHogivc0Q71Tv1OLxK9GDRjZQyscQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<style>
+  :root { --p:#5C1668; --p2:#7A288A; --g:#F4B41A; --ink:#2B0A33; --mut:#7d6f82; --bg:#F6F1F8; --line:#eadff0; --soft:#F3EAF6; --ok:#1E8E3E; --bad:#C5221F; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [x-cloak] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Prompt', system-ui, sans-serif; font-size: 15px; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--p); color: #fff; padding: 12px 14px; box-shadow: 0 2px 8px rgba(60,10,70,.25); }
+  h1 { margin: 0; font-size: 17px; font-weight: 600; }
+  .sub { font-size: 12px; color: #f2dff6; margin-top: 2px; }
+  main { padding: 12px 12px 60px; max-width: 720px; margin: 0 auto; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .card h2 { margin: 0 0 8px; font-size: 16px; color: var(--p); }
+  .mut { color: var(--mut); font-size: 13px; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 12px; padding: 13px; font: inherit; font-weight: 600; background: var(--p); color: #fff; margin-top: 10px; text-align: center; text-decoration: none; }
+  .btn.ghost { background: var(--soft); color: var(--p); }
+  .btn.ok { background: var(--ok); } .btn.bad { background: #fff; color: var(--bad); border: 1px solid var(--bad); }
+  .btn:disabled { opacity: .45; }
+  .row { display: flex; gap: 8px; } .row > * { flex: 1; }
+  .state { text-align: center; padding: 40px 16px; } .state .ic { font-size: 44px; } .state b { display: block; margin: 8px 0 4px; font-size: 17px; }
+  ol.terms { margin: 0; padding-left: 20px; } ol.terms li { margin-bottom: 8px; font-size: 14px; line-height: 1.5; } ol.terms b { color: var(--p); }
+  .tick { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 12px; background: var(--soft); border-radius: 12px; font-size: 14px; }
+  .tick input { width: 22px; height: 22px; flex: 0 0 auto; accent-color: var(--p); margin: 0; }
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--soft); color: var(--p); font-size: 13px; font-weight: 600; }
+  .cam { position: relative; width: 100%; max-width: 420px; margin: 0 auto; aspect-ratio: 3/4; background: #000; border-radius: 16px; overflow: hidden; }
+  .cam video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  .oval { position: absolute; left: 50%; top: 44%; width: 62%; height: 62%; transform: translate(-50%,-50%); border: 3px dashed rgba(255,255,255,.9); border-radius: 50%; box-shadow: 0 0 0 999px rgba(0,0,0,.35); pointer-events: none; }
+  .tips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0 0; } .tips span { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 12px; }
+  .shutter { display: block; margin: 12px auto 0; width: 74px; height: 74px; border-radius: 50%; border: 5px solid var(--p); background: #fff; font-size: 28px; }
+  .preview { width: 100%; max-width: 420px; display: block; margin: 0 auto; border-radius: 12px; border: 1px solid var(--line); }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 0; scrollbar-width: none; } .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: 0 0 auto; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; }
+  .tab.on { background: var(--g); border-color: var(--g); color: var(--ink); font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .it { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .it img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; background: var(--soft); }
+  .it .tx { padding: 8px; font-size: 12px; line-height: 1.4; } .it .tx b { font-size: 13px; display: block; }
+  .it .acts { display: flex; border-top: 1px solid var(--line); } .it .acts button { flex: 1; border: 0; background: #fff; padding: 9px 0; font: inherit; font-size: 13px; }
+  .it .acts button + button { border-left: 1px solid var(--line); }
+  .pager { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 14px; } .pager button { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 14px; font: inherit; }
+  .modal { position: fixed; inset: 0; background: rgba(20,0,25,.75); z-index: 20; display: flex; align-items: center; justify-content: center; padding: 14px; }
+  .modal .box { background: #fff; border-radius: 16px; padding: 14px; width: 100%; max-width: 460px; max-height: 92vh; overflow: auto; }
+  .modal img { width: 100%; border-radius: 10px; display: block; }
+  select, input[type=search] { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 11px; font: inherit; font-size: 16px; background: #fff; color: var(--ink); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; } th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: right; } th:first-child, td:first-child { text-align: left; }
+  tr.click { cursor: pointer; } .warn { color: var(--bad); }
+  .li { padding: 10px 0; border-bottom: 1px solid var(--line); } .li:last-child { border-bottom: 0; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 30; max-width: 90vw; text-align: center; }
+  .spin { display: inline-block; width: 18px; height: 18px; border: 3px solid var(--line); border-top-color: var(--p); border-radius: 50%; animation: sp 1s linear infinite; vertical-align: middle; } @keyframes sp { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div x-data="hrPhoto()" x-init="boot()" x-cloak>
+  <header>
+    <h1 x-text="review ? '🗂 ตรวจรูปพนักงาน' : '📷 ส่งรูปพนักงาน'"></h1>
+    <div class="sub">ข้อมูลลับ · ใช้ในแฟ้มประวัติพนักงาน · เห็นเฉพาะแผนกบุคลากร</div>
+    <div class="tabs" x-show="review && role && view !== 'cam' && view !== 'preview'">
+      <template x-for="t in TABS" :key="t.k">
+        <button class="tab" :class="{ on: tab === t.k }" @click="openTab(t.k)" x-text="t.l + (cnt[t.k] != null ? ' ' + cnt[t.k] : '')"></button>
+      </template>
+    </div>
+  </header>
+
+  <main>
+    <!-- โหลด / ข้อความสถานะ -->
+    <div class="state" x-show="view === 'load'"><span class="spin"></span><div class="mut" style="margin-top:10px" x-text="busyMsg || 'กำลังโหลด…'"></div></div>
+    <div class="state" x-show="view === 'msg'">
+      <div class="ic" x-text="msg.ic"></div><b x-text="msg.t"></b><div class="mut" x-text="msg.d"></div>
+      <a class="btn" x-show="msg.href" :href="msg.href" x-text="msg.btn"></a>
+      <button class="btn" x-show="msg.act && !msg.href" @click="msg.act()" x-text="msg.btn"></button>
+    </div>
+
+    <!-- เจ้าตัว: หน้าแรก -->
+    <template x-if="view === 'home'">
+      <div>
+        <div class="card">
+          <h2 x-text="me.name + ' ' + me.surname"></h2>
+          <div class="mut" x-text="[me.pos, me.unit].filter(Boolean).join(' · ')"></div>
+          <div style="margin-top:10px">
+            <span class="badge" x-text="status ? status.label : 'ยังไม่ส่งรูป'"></span>
+            <span class="mut" x-show="status && status.at" x-text="' ส่งเมื่อ ' + (status && status.at)"></span>
+          </div>
+          <div class="mut" style="margin-top:6px" x-show="status && status.st === 'ok' && status.rv" x-text="'ตรวจผ่านเมื่อ ' + (status && status.rv)"></div>
+          <div class="warn" style="margin-top:6px" x-show="status && status.st === 'redo'" x-text="'เหตุผล: ' + (status && status.reason)"></div>
+        </div>
+        <div class="card">
+          <h2>ถ่ายรูปยังไงให้ผ่าน</h2>
+          <div class="tips" style="justify-content:flex-start"><span>หน้าตรง</span><span>พื้นหลังเรียบ</span><span>ไม่สวมหมวก/แว่นดำ</span><span>แสงพอ</span><span>อยู่คนเดียวในรูป</span></div>
+          <div class="mut" style="margin-top:10px">ถ่ายจากกล้องหน้าในหน้านี้เท่านั้น (เลือกรูปจากคลังภาพไม่ได้) · ระบบใส่ชื่อ วันเวลา และตำแหน่งที่ถ่ายลงบนรูปให้เอง</div>
+          <button class="btn" @click="goShoot()" :disabled="left <= 0" x-text="status ? '📷 ถ่ายรูปใหม่' : '📷 เริ่มถ่ายรูป'"></button>
+          <div class="mut" style="margin-top:6px;text-align:center" x-show="left <= 0">วันนี้ส่งครบ 5 ครั้งแล้ว ลองใหม่พรุ่งนี้นะคะ</div>
+        </div>
+        <div class="mut" style="text-align:center">ถอนความยินยอม: พิมพ์ "ถอนความยินยอมรูปพนักงาน" ในแชต N3 Connect</div>
+      </div>
+    </template>
+
+    <!-- หน้ายินยอม PDPA -->
+    <template x-if="view === 'consent'">
+      <div class="card">
+        <h2>ขอความยินยอมเก็บรูปพนักงาน</h2>
+        <div class="mut" style="margin-bottom:10px" x-text="'ฉบับ ' + ver + ' · อ่านก่อนกดยินยอมนะคะ'"></div>
+        <ol class="terms">
+          <template x-for="c in consent" :key="c[0]"><li><b x-text="c[0] + ': '"></b><span x-text="c[1]"></span></li></template>
+        </ol>
+        <label class="tick"><input type="checkbox" x-model="agree"><span>ฉันอ่านและเข้าใจแล้ว ยินยอมให้เก็บและใช้ข้อมูลตามรายละเอียดข้างต้น</span></label>
+        <button class="btn" :disabled="!agree || busy" @click="doConsent()">ยินยอมและเปิดกล้อง</button>
+        <button class="btn ghost" @click="toHome()">ยังไม่ยินยอม</button>
+      </div>
+    </template>
+
+    <!-- ถ่ายแทน: ค้นชื่อ + ยืนยันความยินยอม -->
+    <template x-if="view === 'proxy'">
+      <div>
+        <div class="card">
+          <h2>ถ่ายแทน (เจ้าหน้าที่บุคลากร)</h2>
+          <input type="search" placeholder="พิมพ์ชื่อหรือนามสกุล อย่างน้อย 2 ตัว" x-model="q" @input.debounce.400ms="doSearch()">
+          <div class="mut" style="margin-top:8px" x-show="q.length >= 2 && !busy && !found.length">ไม่พบชื่อนี้</div>
+          <template x-for="p in found" :key="p.t">
+            <div class="li" @click="pick = p; proxyOk = false" style="cursor:pointer">
+              <b x-text="p.name + ' ' + p.surname"></b> <span class="badge" x-text="p.st"></span>
+              <div class="mut" x-text="[p.pos, p.unit].filter(Boolean).join(' · ')"></div>
+            </div>
+          </template>
+        </div>
+        <div class="card" x-show="pick">
+          <h2 x-text="pick ? pick.name + ' ' + pick.surname : ''"></h2>
+          <div class="mut" x-text="pick ? [pick.pos, pick.unit].filter(Boolean).join(' · ') : ''"></div>
+          <label class="tick"><input type="checkbox" x-model="proxyOk"><span>เจ้าของรูปยินยอมแล้ว (ลงนามในแบบฟอร์มกระดาษ/ยินยอมต่อหน้า) · ระบบบันทึกชื่อผู้ถ่ายแทน</span></label>
+          <button class="btn" :disabled="!proxyOk || busy" @click="goShoot(pick.t)">📷 เปิดกล้องถ่ายแทน</button>
+        </div>
+      </div>
+    </template>
+
+    <!-- กล้อง -->
+    <div x-show="view === 'cam'">
+      <div class="cam" x-show="live"><video x-ref="video" playsinline muted autoplay></video><div class="oval"></div></div>
+      <div class="tips"><span>หน้าตรงในกรอบวงรี</span><span>พื้นหลังเรียบ</span><span>ไม่สวมหมวก/แว่นดำ</span><span>แสงพอ</span></div>
+      <div class="mut" style="text-align:center;margin-top:8px" x-text="who ? (proxy ? 'ถ่ายแทน: ' : '') + who.name + ' ' + who.surname + ' · 📍 ใกล้ ' + (near.unit || '-') : ''"></div>
+      <button class="shutter" x-show="live" @click="shoot()" aria-label="ถ่าย">📸</button>
+      <div class="card" x-show="!live" style="margin-top:12px">
+        <h2>เปิดกล้องในหน้านี้ไม่ได้</h2>
+        <div class="mut">กดปุ่มด้านล่างเพื่อถ่ายด้วยกล้องหน้าของมือถือแทน (ถ่ายใหม่ตอนนี้เท่านั้น)</div>
+        <label class="btn" style="cursor:pointer">📷 ถ่ายด้วยกล้องมือถือ<input type="file" accept="image/*" capture="user" style="display:none" @change="fromFile($event)"></label>
+      </div>
+      <button class="btn ghost" @click="cancelShoot()">ยกเลิก</button>
+    </div>
+
+    <!-- ตรวจรูปก่อนส่ง -->
+    <template x-if="view === 'preview'">
+      <div>
+        <img class="preview" :src="prevUrl" alt="รูปที่จะส่ง">
+        <div class="mut" style="text-align:center;margin-top:8px">ตรวจหน้าตรง แสงพอ แล้วกดส่งได้เลย</div>
+        <div class="row">
+          <button class="btn ghost" @click="retake()" :disabled="busy">↻ ถ่ายใหม่</button>
+          <button class="btn ok" @click="send()" :disabled="busy" x-text="busy ? 'กำลังส่ง…' : '✅ ส่ง'"></button>
+        </div>
+      </div>
+    </template>
+
+    <!-- ตำแหน่ง -->
+    <template x-if="view === 'loc'">
+      <div class="card">
+        <h2>📍 ต้องอนุญาตตำแหน่งก่อนถ่าย</h2>
+        <div class="mut">ใช้ยืนยันว่าเป็นรูปถ่ายจริงล่าสุด · เก็บเฉพาะตอนกดถ่าย ไม่ติดตามต่อเนื่อง</div>
+        <ol class="terms" style="margin-top:10px">
+          <li><b>iPhone:</b> การตั้งค่า → ความเป็นส่วนตัวและความปลอดภัย → บริการหาตำแหน่ง → เปิด และ LINE = "ขณะใช้งานแอป"</li>
+          <li><b>Android:</b> การตั้งค่า → แอป → LINE → สิทธิ์ → ตำแหน่ง → "อนุญาตขณะใช้แอป" และเปิด GPS</li>
+        </ol>
+        <button class="btn" @click="goShoot(proxyT)">ลองอีกครั้ง</button>
+        <button class="btn ghost" @click="toHome()">กลับ</button>
+      </div>
+    </template>
+
+    <!-- ตรวจ: รายการรูป -->
+    <template x-if="view === 'list'">
+      <div>
+        <div class="mut" style="margin:4px 0 10px" x-show="!items.length">ไม่มีรายการในแท็บนี้</div>
+        <div class="grid">
+          <template x-for="x in items" :key="x.rid">
+            <div class="it">
+              <img :src="x.thumb ? 'data:image/jpeg;base64,' + x.thumb : ''" alt="" @click="openView(x)">
+              <div class="tx">
+                <b x-text="x.name"></b>
+                <div x-text="[x.pos, x.unit].filter(Boolean).join(' · ')"></div>
+                <div class="mut" x-text="x.at + (x.proxy ? ' · ถ่ายแทน' : '') + (x.via === 'capture' ? ' · กล้องมือถือ' : '')"></div>
+                <div class="mut" x-text="'📍 ใกล้ ' + (x.near || '-') + (x.km !== '' && x.km != null ? ' (~' + x.km + ' กม.)' : '') + (Number(x.acc) > 200 ? ' · ไม่แม่นยำ' : '')"></div>
+                <div class="warn" x-show="x.reason" x-text="'↻ ' + x.reason"></div>
+                <div class="mut" x-show="x.reviewer" x-text="'ตรวจ: ' + x.reviewer + ' ' + x.rv"></div>
+              </div>
+              <div class="acts" x-show="tab === 'pending'">
+                <button style="color:var(--ok)" @click="decide(x, true)">✅ ผ่าน</button>
+                <button style="color:var(--bad)" @click="askRedo(x)">↻ ถ่ายใหม่</button>
+              </div>
+            </div>
+          </template>
+        </div>
+        <div class="pager" x-show="pages > 1">
+          <button @click="loadList(page - 1)" :disabled="page <= 1">‹ ก่อน</button>
+          <span x-text="page + ' / ' + pages"></span>
+          <button @click="loadList(page + 1)" :disabled="page >= pages">ถัดไป ›</button>
+        </div>
+      </div>
+    </template>
+
+    <!-- ตรวจ: คำขอถอน/ลบ -->
+    <template x-if="view === 'wd'">
+      <div class="card">
+        <h2>คำขอถอนความยินยอม / ขอลบ</h2>
+        <div class="mut" x-show="!wds.length">ยังไม่มีคำขอ</div>
+        <template x-for="w in wds" :key="w.wid">
+          <div class="li">
+            <b x-text="w.name"></b> <span class="mut" x-text="w.unit"></span>
+            <div class="mut" x-text="'ขอเมื่อ ' + w.at"></div>
+            <div class="mut" x-show="w.done" x-text="'✅ ดำเนินการแล้ว · ' + w.by + ' ' + w.dat"></div>
+            <button class="btn ghost" x-show="!w.done" @click="wdDone(w)">ทำเครื่องหมายว่าดำเนินการแล้ว</button>
+          </div>
+        </template>
+        <div class="mut" style="margin-top:10px">ระบบไม่ลบรูปเองเมื่อมีคำขอถอน — แผนกบุคลากรพิจารณาตามระเบียบ แล้วลบไฟล์ในโฟลเดอร์ HR Photos</div>
+      </div>
+    </template>
+
+    <!-- ตรวจ: สรุปรายหน่วย -->
+    <template x-if="view === 'sum'">
+      <div class="card">
+        <h2>สรุปรายหน่วย (พนักงาน กฟน.3)</h2>
+        <div class="mut" style="margin-bottom:8px">แตะชื่อหน่วยเพื่อดูรายชื่อที่ยังไม่ส่ง</div>
+        <table>
+          <tr><th>หน่วย</th><th>ทั้งหมด</th><th>ส่งแล้ว</th><th>ผ่าน</th><th>ยังไม่ส่ง</th></tr>
+          <template x-for="u in units" :key="u.unit">
+            <tr class="click" @click="loadMissing(u.unit)">
+              <td x-text="u.unit"></td><td x-text="u.all"></td><td x-text="u.sent"></td><td x-text="u.ok"></td>
+              <td :class="{ warn: u.all > u.sent }" x-text="u.all - u.sent"></td>
+            </tr>
+          </template>
+        </table>
+      </div>
+    </template>
+
+    <!-- ตรวจ: ยังไม่ส่งของหน่วย -->
+    <template x-if="view === 'miss'">
+      <div class="card">
+        <h2 x-text="'ยังไม่ส่ง · ' + missUnit"></h2>
+        <div class="mut" x-show="!miss.length">ส่งครบแล้ว 🎉</div>
+        <template x-for="(m, i) in miss" :key="i"><div class="li"><b x-text="m.name"></b><div class="mut" x-text="[m.pos, m.sec].filter(Boolean).join(' · ')"></div></div></template>
+        <button class="btn ghost" @click="openTab('sum')">‹ กลับสรุป</button>
+      </div>
+    </template>
+  </main>
+
+  <!-- ดูรูปเต็ม -->
+  <div class="modal" x-show="full" @click.self="full = null">
+    <div class="box" x-show="full">
+      <div class="state" x-show="full && !full.img"><span class="spin"></span></div>
+      <img x-show="full && full.img" :src="full && full.img ? 'data:image/jpeg;base64,' + full.img : ''" alt="">
+      <div class="row" x-show="full && full.x && tab === 'pending'">
+        <button class="btn ok" @click="decide(full.x, true)">✅ ผ่าน</button>
+        <button class="btn bad" @click="askRedo(full.x)">↻ ถ่ายใหม่</button>
+      </div>
+      <button class="btn ghost" @click="full = null">ปิด</button>
+    </div>
+  </div>
+
+  <!-- เหตุผลขอถ่ายใหม่ -->
+  <div class="modal" x-show="redo" @click.self="redo = null">
+    <div class="box" x-show="redo">
+      <h2 style="margin:0 0 4px;font-size:16px;color:var(--p)">↻ ขอให้ถ่ายใหม่</h2>
+      <div class="mut" x-text="redo ? redo.name : ''"></div>
+      <select x-model="reason" style="margin-top:10px">
+        <option value="">— เลือกเหตุผล —</option>
+        <template x-for="r in reasons" :key="r"><option :value="r" x-text="r"></option></template>
+      </select>
+      <div class="mut" style="margin-top:8px">ระบบแจ้งเจ้าตัวใน LINE 1 ข้อความ พร้อมเหตุผลนี้</div>
+      <button class="btn bad" :disabled="!reason || busy" @click="decide(redo, false)">ส่งคำขอถ่ายใหม่</button>
+      <button class="btn ghost" @click="redo = null">ยกเลิก</button>
+    </div>
+  </div>
+
+  <div class="toast" x-show="toast" x-text="toast"></div>
+  <canvas x-ref="cv" style="display:none"></canvas>
+</div>
+
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script>
+<script>
+'use strict';
+// ค่าเหล่านี้ไม่ใช่ความลับ (LIFF ID / URL บอท) — ถ้าไม่มี ID token ที่ผ่านการตรวจ บอทจะไม่ตอบข้อมูลใดๆ
+const LIFF_ID = '2012356608-WZdvLgcd';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzRRsudr5IUzUZR3942N00S2v_n3wlTqi0zXl_LnZrbC9_YmcOr9s0Db_XTfaCJ5kfO/exec';
+const W = 900, H = 1200, BAR = 300, TW = 240, TH = 320;   // รูปต้นฉบับ 3:4 · แถบข้อมูลต่อท้ายใต้รูป (ไม่ทับหน้า) · ภาพย่อหน้าตรวจ
+const MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const ERR = {
+  not_linked: ['🔗', 'ยังไม่ได้ผูกบัญชี', 'พิมพ์ "ผูกบัญชี" ในแชต N3 Connect ก่อน แล้วเปิดหน้านี้ใหม่นะคะ'],
+  limit: ['⏳', 'วันนี้ส่งครบ 5 ครั้งแล้ว', 'ลองใหม่พรุ่งนี้นะคะ'],
+  forbidden: ['🔒', 'สำหรับเจ้าหน้าที่บุคลากร', 'ถ้าจะส่งรูปของตัวเอง พิมพ์ "ส่งรูปพนักงาน" ในแชต N3 Connect'],
+  not_ready: ['🛠', 'ระบบรูปพนักงานยังไม่พร้อม', 'ลองใหม่ภายหลังนะคะ'],
+  not_available: ['🔒', 'เปิดจากบอท N3 Connect เท่านั้น', 'พิมพ์ "ส่งรูปพนักงาน" ในแชต N3 Connect'],
+};
+const TOAST = {
+  restart: 'หมดเวลาถ่ายแล้ว เริ่มใหม่อีกครั้งนะคะ', stale: 'เวลาในรูปเกิน 5 นาทีแล้ว ถ่ายใหม่อีกครั้งนะคะ', bad_image: 'รูปไม่สมบูรณ์ ถ่ายใหม่อีกครั้งนะคะ',
+  pick_again: 'เลือกชื่อใหม่อีกครั้งนะคะ', gone: 'รายการนี้เปลี่ยนไปแล้ว โหลดใหม่ให้แล้วค่ะ', need_reason: 'เลือกเหตุผลก่อนนะคะ', bad_consent: 'ติ๊กยินยอมก่อนนะคะ',
+};
+let TOKEN = '', STREAM = null;
+
+async function api(body) {
+  const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ action: 'liffPhonebook', idToken: TOKEN, op: 'hrphoto' }, body)) });
+  return r.json();
+}
+function thaiTime(ms) {   // เวลาไทย จากเวลาเซิร์ฟเวอร์
+  const d = new Date(ms + 7 * 3600000), p = n => ('0' + n).slice(-2);
+  return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + (d.getUTCFullYear() + 543) + ' · ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ' น.';
+}
+function getPos() {
+  return new Promise((ok, no) => {
+    if (!navigator.geolocation) return no(new Error('no_geo'));
+    navigator.geolocation.getCurrentPosition(p => ok(p.coords), e => no(e), { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+  });
+}
+function fitText(ctx, s, max) {   // ตัดท้ายด้วย … ถ้ายาวเกินแถบ
+  s = String(s || ''); if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + '…').width > max) s = s.slice(0, -1);
+  return s + '…';
+}
+
+function hrPhoto() {
+  return {
+    TABS: [{ k: 'pending', l: '⏳ รอตรวจ' }, { k: 'ok', l: '✅ ผ่าน' }, { k: 'redo', l: '↻ ถ่ายใหม่' }, { k: 'proxy', l: '📷 ถ่ายแทน' }, { k: 'wd', l: '🙅 คำขอถอน' }, { k: 'sum', l: '📊 รูปพนักงาน' }],
+    review: /(^|[?&])m=review(&|$)/.test(location.search), role: '', view: 'load', busy: false, busyMsg: '', toast: '',
+    msg: { ic: '', t: '', d: '', btn: '', href: '', act: null },
+    me: {}, status: null, left: 5, consented: false, ver: '', consent: [], reasons: [], agree: false,
+    who: null, proxy: false, proxyT: '', near: {}, coords: null, srvAt: 0, t0: 0, live: false,
+    shotAt: 0, via: 'live', img: '', img2: '', thumb: '', prevUrl: '',
+    tab: 'pending', cnt: {}, items: [], page: 1, pages: 1, full: null, redo: null, reason: '',
+    q: '', found: [], pick: null, proxyOk: false, wds: [], units: [], miss: [], missUnit: '',
+
+    say(t) { this.toast = t; clearTimeout(this._tt); this._tt = setTimeout(() => this.toast = '', 3200); },
+    show(ic, t, d, btn, act, href) { this.stopCam(); this.msg = { ic, t, d, btn: btn || '', act: act || null, href: href || '' }; this.view = 'msg'; },
+    fail(d) {   // error จากเซิร์ฟเวอร์ → ข้อความเดียวกับหน้าอื่นของ N3 Connect
+      if (!d || !d.error) return this.show('⚠️', 'ระบบไม่พร้อมใช้งานชั่วคราว', 'ลองใหม่อีกครั้งในอีกสักครู่', 'ลองใหม่', () => location.reload());
+      if (d.error === 'not_friend') return this.show('🔒', 'ใช้ได้เฉพาะเพื่อนของ N3 Connect', 'เพิ่มเพื่อน LINE "N3 Connect" แล้วเปิดหน้านี้ใหม่อีกครั้ง', '➕ เพิ่มเพื่อน N3 Connect', null, d.oa || '');
+      if (d.error === 'bad_token' || d.error === 'no_token') return this.show('🔒', 'การเข้าสู่ระบบหมดอายุ', 'กดลองใหม่เพื่อเข้าสู่ระบบอีกครั้ง', 'ลองใหม่', () => { liff.logout(); location.reload(); });
+      if (d.error === 'need_consent') return this.loadMe();
+      if (d.error === 'no_location') { this.view = 'loc'; return; }
+      if (TOAST[d.error]) { this.say(TOAST[d.error]); return 'toast'; }
+      const e = ERR[d.error]; if (e) return this.show(e[0], e[1], e[2]);
+      this.show('⚠️', 'ระบบไม่พร้อมใช้งานชั่วคราว', 'ลองใหม่อีกครั้งในอีกสักครู่', 'ลองใหม่', () => location.reload());
+    },
+    async call(body) {
+      try { return await api(body); } catch (e) { return { ok: false, error: 'net' }; }
+    },
+
+    async boot() {
+      try {
+        await liff.init({ liffId: LIFF_ID });
+        if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+        TOKEN = liff.getIDToken();
+        if (!TOKEN) return this.show('🔒', 'เข้าสู่ระบบไม่สำเร็จ', 'ปิดหน้านี้แล้วเปิดใหม่จากแชต N3 Connect');
+      } catch (e) { return this.show('⚠️', 'เปิดหน้านี้ไม่สำเร็จ', 'เปิดจากแอป LINE ในมือถือ แล้วลองใหม่อีกครั้ง', 'ลองใหม่', () => location.reload()); }
+      this.loadMe();
+    },
+    async loadMe() {
+      this.view = 'load'; this.busyMsg = '';
+      const d = await this.call({ sub: 'me' }); if (!d.ok) return this.fail(d);
+      Object.assign(this, { role: d.role, ver: d.ver, consent: d.consent || [], reasons: d.reasons || [] });
+      if (this.review) {
+        if (!d.role) return this.fail({ error: 'forbidden' });
+        return this.openTab('pending');
+      }
+      if (!d.linked) return this.fail({ error: 'not_linked' });
+      Object.assign(this, { me: d.me, status: d.status || null, left: d.left, consented: d.consented });
+      this.view = 'home';
+    },
+    toHome() { this.stopCam(); this.proxyT = ''; this.proxy = false; if (this.review) this.openTab(this.tab === 'proxy' ? 'proxy' : 'pending'); else this.loadMe(); },
+    goShoot(t) {
+      this.proxyT = t || '';
+      if (!t && !this.consented) { this.agree = false; this.view = 'consent'; return; }
+      this.startCam();
+    },
+    async doConsent() {
+      if (!this.agree) return;
+      this.busy = true; const d = await this.call({ sub: 'consent', agree: true, ver: this.ver }); this.busy = false;
+      if (!d.ok) return this.fail(d);
+      this.consented = true; this.startCam();
+    },
+
+    // ---------- กล้อง ----------
+    async startCam() {
+      this.view = 'load'; this.busyMsg = 'ขอตำแหน่งที่ถ่าย…';
+      let c; try { c = await getPos(); } catch (e) { this.view = 'loc'; return; }
+      this.coords = { lat: c.latitude, lon: c.longitude, acc: c.accuracy };
+      this.busyMsg = 'เตรียมกล้อง…';
+      const d = await this.call({ sub: 'start', lat: c.latitude, lon: c.longitude, acc: c.accuracy, t: this.proxyT || undefined });
+      if (!d.ok) { if (this.fail(d) === 'toast') this.toHome(); return; }
+      Object.assign(this, { who: d.who, near: d.near || {}, proxy: !!d.proxy, srvAt: d.now, t0: performance.now() });
+      this.view = 'cam'; this.live = false;
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no_gum');
+        STREAM = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
+        const v = this.$refs.video; v.srcObject = STREAM; await v.play(); this.live = true;
+      } catch (e) { this.stopCam(); this.live = false; }   // สำรอง: input capture=user
+    },
+    stopCam() { if (STREAM) { STREAM.getTracks().forEach(t => t.stop()); STREAM = null; } },
+    cancelShoot() { this.toHome(); },
+    srvNow() { return this.srvAt + Math.round(performance.now() - this.t0); },
+    shoot() {
+      const v = this.$refs.video, vw = v.videoWidth, vh = v.videoHeight; if (!vw || !vh) return this.say('กล้องยังไม่พร้อม ลองอีกครั้งนะคะ');
+      this.compose(v, vw, vh, 'live');
+    },
+    fromFile(ev) {
+      const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!f) return;
+      if (f.lastModified && Math.abs(Date.now() - f.lastModified) > 5 * 60 * 1000) return this.say('ใช้ได้เฉพาะรูปที่ถ่ายตอนนี้ ถ่ายใหม่อีกครั้งนะคะ');
+      const url = URL.createObjectURL(f), im = new Image();
+      im.onload = () => { URL.revokeObjectURL(url); this.compose(im, im.naturalWidth, im.naturalHeight, 'capture'); };
+      im.onerror = () => { URL.revokeObjectURL(url); this.say('เปิดรูปไม่ได้ ถ่ายใหม่อีกครั้งนะคะ'); };
+      im.src = url;
+    },
+    async compose(src, sw, sh, via) {
+      this.shotAt = this.srvNow(); this.via = via;
+      const r = W / H; let cw = sw, ch = sw / r; if (ch > sh) { ch = sh; cw = sh * r; }   // ตัดกลางภาพเป็น 3:4
+      const sx = (sw - cw) / 2, sy = (sh - ch) / 2, cv = this.$refs.cv, x = cv.getContext('2d');
+      cv.width = W; cv.height = H; x.drawImage(src, sx, sy, cw, ch, 0, 0, W, H);
+      this.img = cv.toDataURL('image/jpeg', 0.85);
+      const t = document.createElement('canvas'); t.width = TW; t.height = TH; t.getContext('2d').drawImage(cv, 0, 0, TW, TH);
+      this.thumb = t.toDataURL('image/jpeg', 0.7);
+      this.stopCam();
+      try { await document.fonts.load('600 34px Prompt, sans-serif'); await document.fonts.load('400 26px Prompt, sans-serif'); } catch (e) {}
+      const o = new Image(); o.src = this.img; await o.decode().catch(() => {});
+      cv.width = W; cv.height = H + BAR; x.drawImage(o, 0, 0, W, H);
+      x.fillStyle = '#fff'; x.fillRect(0, H, W, BAR); x.fillStyle = '#5C1668'; x.fillRect(0, H, 12, BAR);
+      const p = this.who, L = 36, M = W - L - 24, c = this.coords;
+      const lines = [
+        ['600 36px Prompt, sans-serif', '#2B0A33', p.name + ' ' + p.surname],
+        ['400 26px Prompt, sans-serif', '#2B0A33', [p.pos, p.unit].filter(Boolean).join(' · ')],
+        ['400 26px Prompt, sans-serif', '#2B0A33', p.emp ? 'รหัสพนักงาน ' + p.emp : ''],
+        ['400 26px Prompt, sans-serif', '#5C1668', '📅 ' + thaiTime(this.shotAt) + (this.proxy ? ' · ถ่ายแทนโดยบุคลากร' : '')],
+        ['400 24px Prompt, sans-serif', '#5C1668', '📍 ' + (c.acc > 200 ? 'ตำแหน่งไม่แม่นยำ · ' : '') + (this.near.unit ? 'ใกล้ ' + this.near.unit + ' (~' + this.near.km + ' กม.) · ' : '')
+          + c.lat.toFixed(4) + ', ' + c.lon.toFixed(4)]].filter(l => l[2]);
+      let y = H + 56; x.textBaseline = 'alphabetic';
+      lines.forEach(l => { x.font = l[0]; x.fillStyle = l[1]; x.fillText(fitText(x, l[2], M), L, y); y += 50; });
+      this.img2 = cv.toDataURL('image/jpeg', 0.85); this.prevUrl = this.img2;
+      this.view = 'preview';
+    },
+    retake() { this.img = this.img2 = this.thumb = this.prevUrl = ''; this.startCam(); },
+    async send() {
+      this.busy = true;
+      const d = await this.call({ sub: 'upload', t: this.proxyT || undefined, proxyOk: this.proxyT ? this.proxyOk === true : undefined, shotAt: this.shotAt, via: this.via,
+        img: this.img.split(',')[1], img2: this.img2.split(',')[1], thumb: this.thumb.split(',')[1] });
+      this.busy = false;
+      if (!d.ok) {
+        if (d.error === 'stale' || d.error === 'restart' || d.error === 'bad_image') { this.say(TOAST[d.error]); return this.startCam(); }
+        return this.fail(d);
+      }
+      this.img = this.img2 = this.thumb = this.prevUrl = '';
+      if (this.proxyT) { this.say('✅ บันทึกรูปถ่ายแทนแล้ว'); this.pick = null; this.proxyOk = false; this.proxyT = ''; return this.openTab('proxy'); }
+      this.show('✅', 'ส่งรูปเรียบร้อยแล้ว', 'รอแผนกบุคลากรตรวจนะคะ ถ้าต้องถ่ายใหม่ ระบบจะแจ้งใน LINE', 'ดูสถานะ', () => this.loadMe());
+    },
+
+    // ---------- หน้าตรวจ (สิทธิ์ตรวจซ้ำฝั่งเซิร์ฟเวอร์ทุกครั้ง) ----------
+    openTab(k) {
+      this.tab = k; this.full = null; this.redo = null;
+      if (k === 'proxy') { this.view = 'proxy'; return; }
+      if (k === 'wd') return this.loadWd();
+      if (k === 'sum') return this.loadSum();
+      this.loadList(1);
+    },
+    async loadList(pg) {
+      this.view = 'load'; this.busyMsg = '';
+      const d = await this.call({ sub: 'list', tab: this.tab, page: pg }); if (!d.ok) return this.fail(d);
+      Object.assign(this, { items: d.items, page: d.page, pages: d.pages, cnt: d.cnt || {}, reasons: d.reasons || this.reasons });
+      this.view = 'list'; window.scrollTo(0, 0);
+    },
+    async openView(x) {
+      this.full = { x, img: '' };
+      const d = await this.call({ sub: 'view', rid: x.rid });
+      if (!d.ok) { this.full = null; if (this.fail(d) === 'toast') this.loadList(this.page); return; }
+      if (this.full && this.full.x === x) this.full = { x, img: d.img };
+    },
+    askRedo(x) { this.redo = x; this.reason = ''; },
+    async decide(x, ok) {
+      if (!ok && !this.reason) return this.say(TOAST.need_reason);
+      this.busy = true; const d = await this.call({ sub: 'decide', rid: x.rid, ok, reason: ok ? '' : this.reason }); this.busy = false;
+      this.full = null; this.redo = null;
+      if (!d.ok) { if (this.fail(d) === 'toast') this.loadList(this.page); return; }
+      this.say(ok ? '✅ ผ่านแล้ว' : '↻ ส่งคำขอถ่ายใหม่แล้ว' + (d.pushed ? ' · แจ้งเจ้าตัวแล้ว' : ' · เจ้าตัวยังไม่ผูกบัญชี'));
+      this.loadList(this.items.length === 1 && this.page > 1 ? this.page - 1 : this.page);
+    },
+    async doSearch() {
+      this.pick = null; this.proxyOk = false;
+      if (this.q.trim().length < 2) { this.found = []; return; }
+      this.busy = true; const d = await this.call({ sub: 'search', q: this.q.trim() }); this.busy = false;
+      if (!d.ok) return this.fail(d);
+      this.found = d.items;
+    },
+    async loadWd() {
+      this.view = 'load'; const d = await this.call({ sub: 'withdrawals' }); if (!d.ok) return this.fail(d);
+      this.wds = d.items; this.view = 'wd';
+    },
+    async wdDone(w) {
+      const d = await this.call({ sub: 'wdone', wid: w.wid }); if (!d.ok) { if (this.fail(d) === 'toast') this.loadWd(); return; }
+      this.say('บันทึกแล้วค่ะ'); this.loadWd();
+    },
+    async loadSum() {
+      this.view = 'load'; const d = await this.call({ sub: 'summary' }); if (!d.ok) return this.fail(d);
+      this.units = d.units; this.view = 'sum';
+    },
+    async loadMissing(u) {
+      this.view = 'load'; const d = await this.call({ sub: 'missing', unit: u }); if (!d.ok) return this.fail(d);
+      this.miss = d.items; this.missUnit = d.unit; this.view = 'miss';
+    },
+  };
+}
+</script>
+</body>
+</html>
