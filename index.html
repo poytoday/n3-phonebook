@@ -378,9 +378,9 @@ function render() {
 function renderHome() {
   let h = '';
   if (MINE && MINE.groups.length) {
-    h += '<div class="sect"><h2>🏠 หน่วยของฉัน · ' + esc(MINE.unit) + '</h2><span>' + MINE.n + ' คน</span></div>';
+    h += '<div class="sect"><h2>🏠 หน่วยของฉัน · ' + esc(MINE.unit) + '</h2><span>' + esc(MINE.nt || MINE.n + ' คน') + '</span></div>';
     if (MINE.groups.length === 1) h += MINE.groups[0].people.map(card).join('');
-    else h += MINE.groups.map(g => '<details class="grp" data-sec="' + esc(g.sec) + '"' + ((OPEN[g.sec] != null ? OPEN[g.sec] : g.mine) ? ' open' : '') + '><summary><span>' + esc(g.sec) + (g.mine ? ' (แผนกของฉัน)' : '') + '</span><span>' + g.people.length + ' คน</span></summary>' + g.people.map(card).join('') + '</details>').join('');
+    else h += MINE.groups.map(g => '<details class="grp" data-sec="' + esc(g.sec) + '"' + ((OPEN[g.sec] != null ? OPEN[g.sec] : g.mine) ? ' open' : '') + '><summary><span>' + esc(g.sec) + (g.mine === 1 ? ' (แผนกของฉัน)' : '') + '</span><span>' + g.people.length + ' คน</span></summary>' + g.people.map(card).join('') + '</details>').join('');
   } else if (!LINKED && OAMSG) {
     h += '<a class="banner" href="' + esc(oa('ผูกบัญชี')) + '">🔗 <b>ผูกบัญชี</b> เพื่อดูเบอร์ทุกคนใน<b>หน่วยของคุณ</b> ที่หน้าแรกนี้ ›</a>';
   }
