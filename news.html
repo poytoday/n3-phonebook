@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>ข่าว กฟน.3</title>
+<!--
+  หน้าเว็บข่าว กฟน.3 (I-35 · สเปก claude/spec-I35-liff-news.md) · เจ้าของ: แชตข่าว
+  LIFF app "ข่าว N3" (channel LINE Login 2013339041) · ไม่พึ่งไฟล์/สคริปต์ของ index.html / wx.html
+  ข้อมูล: POST {action:'liffPhonebook', idToken, op:'news'} → บอท public (20_Liff → 40_NewsLiff newsLiff_) · ข่าวที่เผยแพร่แล้ว 7 วัน
+  Alpine 3.17.5 จาก cdnjs ล็อกเวอร์ชัน + SRI · ข้อความจากเซิร์ฟเวอร์แสดงด้วย x-text เท่านั้น (ไม่มี innerHTML / x-html)
+  รูป = file ID ใน Drive (ตรวจรูปแบบก่อนใช้) · ลิงก์ภายนอกรับเฉพาะ https:// เปิดด้วย liff.openWindow({external:true})
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://drive.google.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script>
+<style>
+  :root { --p:#5C1668; --p2:#7A288A; --g:#F4B41A; --ink:#2B0A33; --mut:#7d6f82; --bg:#F6F1F8; --card:#fff; --line:#eadff0; --soft:#F3EAF6; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Anuphan', system-ui, sans-serif; }
+  [x-cloak] { display: none !important; }
+  button { font: inherit; cursor: pointer; }
+  header { position: sticky; top: 0; z-index: 50; background: var(--p); color: #fff; padding: 10px 12px 8px; box-shadow: 0 2px 8px rgba(60,10,70,.25); }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  h1 { margin: 0; font-size: 18px; font-weight: 700; }
+  .hbtn { background: rgba(255,255,255,.16); color: #fff; border: 0; border-radius: 10px; padding: 6px 10px; font-size: 13px; }
+  .days { display: flex; gap: 6px; overflow-x: auto; margin-top: 8px; padding-bottom: 2px; scrollbar-width: none; }
+  .days::-webkit-scrollbar { display: none; }
+  .day { flex: 0 0 auto; border: 0; border-radius: 12px; padding: 5px 10px; background: rgba(255,255,255,.14); color: #fff; font-size: 13px; line-height: 1.2; text-align: center; min-width: 58px; }
+  .day small { display: block; font-size: 11px; opacity: .85; }
+  .day.on { background: var(--g); color: var(--ink); font-weight: 700; }
+  .day.none { opacity: .45; }
+  .search { margin-top: 8px; position: relative; }
+  .search input { width: 100%; border: 0; border-radius: 10px; padding: 9px 34px 9px 12px; font: inherit; font-size: 15px; color: var(--ink); }
+  .search .x { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none; font-size: 18px; color: var(--mut); padding: 4px 8px; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px 2px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: 0 0 auto; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 16px; padding: 4px 11px; font-size: 13px; }
+  .chip.on { background: var(--p); border-color: var(--p); color: #fff; }
+  main { padding: 8px 12px 90px; max-width: 720px; margin: 0 auto; }
+  .note { font-size: 13px; color: var(--mut); margin: 6px 2px 10px; }
+  .card { display: block; width: 100%; text-align: left; background: var(--card); border: 0; border-radius: 14px; overflow: hidden; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(60,10,70,.08); padding: 0; color: inherit; }
+  .card img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; background: var(--soft); }
+  .cbody { padding: 10px 12px 12px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 12px; color: var(--mut); }
+  .cat { background: var(--soft); color: var(--p); border-radius: 8px; padding: 1px 7px; font-weight: 600; }
+  .ttl { font-size: 16px; font-weight: 700; line-height: 1.4; margin: 5px 0 4px; }
+  .sum { font-size: 14px; line-height: 1.55; color: #4a3d50; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .sk { background: linear-gradient(90deg, #eee3f1 25%, #f7f0f9 50%, #eee3f1 75%); background-size: 200% 100%; animation: sh 1.2s infinite; border-radius: 10px; }
+  @keyframes sh { to { background-position: -200% 0; } }
+  .state { text-align: center; padding: 40px 18px; }
+  .state .ic { font-size: 44px; }
+  .state h2 { font-size: 18px; margin: 10px 0 6px; }
+  .state p { font-size: 14px; color: var(--mut); line-height: 1.6; margin: 0 0 14px; }
+  .btn { border: 0; border-radius: 12px; padding: 10px 16px; background: var(--p); color: #fff; font-weight: 600; font-size: 15px; }
+  .btn.alt { background: #fff; color: var(--p); border: 1.5px solid var(--p); }
+  .btn.gold { background: var(--g); color: var(--ink); }
+  /* อ่านเต็ม */
+  .full { position: fixed; inset: 0; z-index: 80; background: var(--bg); overflow-y: auto; }
+  .fhead { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; background: var(--p); color: #fff; padding: 10px 12px; }
+  .fhead .hbtn { flex: 0 0 auto; }
+  .fhead span { font-size: 14px; opacity: .9; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .gal { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 10px 12px 0; scrollbar-width: none; }
+  .gal::-webkit-scrollbar { display: none; }
+  .gal img { flex: 0 0 88%; max-width: 640px; aspect-ratio: 4/3; object-fit: cover; border-radius: 12px; scroll-snap-align: center; background: var(--soft); }
+  .gal img:only-child { flex-basis: 100%; }
+  .fbody { padding: 12px 14px 110px; max-width: 720px; margin: 0 auto; }
+  .fbody .ttl { font-size: 20px; }
+  .facts { background: #fff; border-radius: 12px; padding: 8px 12px; margin: 10px 0; font-size: 13.5px; line-height: 1.6; border-left: 4px solid var(--g); }
+  .facts div b { color: var(--p); font-weight: 600; margin-right: 6px; }
+  .txt { white-space: pre-line; font-size: 15.5px; line-height: 1.8; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(246,241,248,.96); border-top: 1px solid var(--line); }
+  .bar .btn { flex: 1; }
+  .toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 10px; font-size: 14px; z-index: 99; }
+  #boot { text-align: center; padding: 60px 20px; color: var(--mut); }
+</style>
+</head>
+<body>
+<div id="boot">📰 กำลังเปิดข่าว กฟน.3…</div>
+
+<div x-data="newsApp" x-init="start()" x-cloak>
+  <header>
+    <div class="top">
+      <h1>📰 ข่าว กฟน.3</h1>
+      <button class="hbtn" type="button" x-show="st === 'ok'" @click="reload()">↻ อัปเดต</button>
+    </div>
+    <div class="days" x-show="st === 'ok'">
+      <template x-for="d in days" :key="d.d">
+        <button type="button" class="day" :class="{ on: d.d === day && !q, none: !d.n }" @click="pickDay(d.d)">
+          <span x-text="dayLabel(d.d)"></span><small x-text="d.n ? d.n + ' ข่าว' : '–'"></small>
+        </button>
+      </template>
+    </div>
+    <div class="search" x-show="st === 'ok'">
+      <input type="search" placeholder="ค้นข่าว 7 วัน เช่น หน่วยงาน สถานที่ ชื่อโครงการ" maxlength="40" x-model="qIn" @input="typed()" aria-label="ค้นข่าว">
+      <button class="x" type="button" x-show="qIn" @click="qIn = ''; q = ''" aria-label="ล้างคำค้น">×</button>
+    </div>
+  </header>
+
+  <!-- กำลังโหลด -->
+  <main x-show="st === 'load'">
+    <div class="sk" style="height:190px;margin-bottom:12px"></div>
+    <div class="sk" style="height:18px;width:70%;margin-bottom:8px"></div>
+    <div class="sk" style="height:14px;width:90%;margin-bottom:24px"></div>
+    <div class="sk" style="height:190px"></div>
+  </main>
+
+  <!-- แจ้งสถานะ -->
+  <main x-show="st === 'err'">
+    <div class="state">
+      <div class="ic" x-text="stIcon"></div>
+      <h2 x-text="stTitle"></h2>
+      <p x-text="stMsg"></p>
+      <button class="btn" type="button" x-show="stOa" @click="openExt(stOa)">➕ เพิ่มเพื่อน N3 Connect</button>
+      <button class="btn alt" type="button" x-show="stRetry" @click="reload()">ลองใหม่</button>
+    </div>
+  </main>
+
+  <!-- รายการข่าว -->
+  <div x-show="st === 'ok'">
+    <div class="chips" x-show="cats.length > 1">
+      <button type="button" class="chip" :class="{ on: !cat }" @click="cat = ''">ทั้งหมด</button>
+      <template x-for="c in cats" :key="c">
+        <button type="button" class="chip" :class="{ on: cat === c }" @click="cat = (cat === c ? '' : c)" x-text="c"></button>
+      </template>
+    </div>
+    <main>
+      <div class="note" x-text="listNote"></div>
+      <template x-for="it in list" :key="it.id">
+        <button type="button" class="card" @click="open(it)">
+          <img x-show="it.img.length && !bad[it.img[0]]" :src="thumb(it.img[0], 800)" loading="lazy" alt="" @error="bad[it.img[0]] = 1">
+          <div class="cbody">
+            <div class="meta"><span class="cat" x-text="it.cat"></span><span x-text="metaLine(it)"></span></div>
+            <div class="ttl" x-text="it.title"></div>
+            <div class="sum" x-text="it.text"></div>
+          </div>
+        </button>
+      </template>
+      <div class="state" x-show="!list.length">
+        <div class="ic" x-text="q ? '🔎' : '🗞'"></div>
+        <h2 x-text="emptyTitle"></h2>
+        <p x-text="q ? 'ลองคำอื่น หรือพิมพ์ชื่อหน่วยงาน/สถานที่' : 'ข่าวจะขึ้นที่นี่หลังแอดมินเผยแพร่'"></p>
+        <button class="btn alt" type="button" x-show="!q && prevDay" @click="pickDay(prevDay)" x-text="prevDayLabel"></button>
+      </div>
+    </main>
+  </div>
+
+  <!-- อ่านข่าวเต็ม -->
+  <section class="full" x-show="cur" x-transition.opacity>
+    <template x-if="cur">
+      <div>
+        <div class="fhead"><button class="hbtn" type="button" @click="closeItem()">← กลับ</button><span x-text="dayLabel(cur.d) + ' · ' + cur.cat"></span></div>
+        <div class="gal" x-show="curImgs.length">
+          <template x-for="id in curImgs" :key="id"><img :src="thumb(id, 1200)" loading="lazy" alt="" @error="bad[id] = 1"></template>
+        </div>
+        <div class="fbody">
+          <div class="meta"><span class="cat" x-text="cur.cat"></span><span x-text="cur.t ? 'เผยแพร่ ' + cur.t + ' น.' : ''"></span></div>
+          <div class="ttl" x-text="cur.title"></div>
+          <div class="facts" x-show="cur.when || cur.place || cur.unit">
+            <div x-show="cur.when"><b>วันที่</b><span x-text="cur.when"></span></div>
+            <div x-show="cur.place"><b>สถานที่</b><span x-text="cur.place"></span></div>
+            <div x-show="cur.unit"><b>หน่วยงาน</b><span x-text="cur.unit"></span></div>
+          </div>
+          <div class="txt" x-text="cur.text"></div>
+        </div>
+        <div class="bar" x-show="cur.pdf || canShare">
+          <button class="btn alt" type="button" x-show="cur.pdf" @click="openExt(cur.pdf)">📄 PDF ข่าววันนี้</button>
+          <button class="btn gold" type="button" x-show="canShare" @click="share(cur)">📤 แชร์เข้ากลุ่ม</button>
+        </div>
+      </div>
+    </template>
+  </section>
+
+  <div class="toast" x-show="toastMsg" x-text="toastMsg" x-transition></div>
+</div>
+
+<script>
+'use strict';
+// ---------- ตั้งค่า (แก้ที่นี่ที่เดียว) ----------
+const LIFF_ID = '2013339041-bSIbZxiV';   // LIFF app "ข่าว N3" (channel 2013339041)
+const API_URL = 'https://script.google.com/macros/s/AKfycbzRRsudr5IUzUZR3942N00S2v_n3wlTqi0zXl_LnZrbC9_YmcOr9s0Db_XTfaCJ5kfO/exec';   // web app บอท public (เดียวกับสมุดโทร)
+const SS_KEY = 'n3news_v1';   // sessionStorage: แสดงของเดิมก่อนระหว่างดึงใหม่ (จำแค่รอบการเปิดนี้)
+const T0 = Date.now();
+const TH_DOW = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+const TH_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+// ---------- ตรวจข้อมูลจากเซิร์ฟเวอร์ (whitelist ซ้ำฝั่งหน้าเว็บ) ----------
+const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, n);
+const httpsOnly = u => { const s = String(u || '').trim(); return /^https:\/\/[^\s"'<>]+$/.test(s) ? s : ''; };
+const ID_RE = /^n\d{8}-\d{1,3}$/, DAY_RE = /^\d{4}-\d{2}-\d{2}$/, IMG_RE = /^[A-Za-z0-9_-]{20,80}$/;
+function cleanItem(x) {
+  if (!x || typeof x !== 'object' || !ID_RE.test(String(x.id)) || !DAY_RE.test(String(x.d))) return null;
+  const pdf = httpsOnly(x.pdf);
+  return { id: String(x.id), d: String(x.d), t: /^\d\d:\d\d$/.test(String(x.t)) ? String(x.t) : '', cat: str(x.cat, 20) || 'ข่าว',
+    title: str(x.title, 80), text: str(x.text, 1500), when: str(x.when, 40), place: str(x.place, 120), unit: str(x.unit, 60),
+    pdf: /^https:\/\/drive\.google\.com\//.test(pdf) ? pdf : '',
+    img: (Array.isArray(x.img) ? x.img : []).map(String).filter(s => IMG_RE.test(s)).slice(0, 4) };
+}
+function cleanDays(a) { return (Array.isArray(a) ? a : []).filter(d => d && DAY_RE.test(String(d.d))).slice(0, 7).map(d => ({ d: String(d.d), n: Math.max(0, Math.min(99, Number(d.n) || 0)) })); }
+function todayStr() { return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' }); }
+function deepId() {   // ลิงก์ลึก ?id= (LINE ส่งมาทาง liff.state ก่อน init)
+  try {
+    const u = new URLSearchParams(location.search); let id = u.get('id') || '';
+    const st = u.get('liff.state'); if (!id && st) id = new URLSearchParams(st.replace(/^[^?]*\?/, '')).get('id') || '';
+    return ID_RE.test(id) ? id : '';
+  } catch (e) { return ''; }
+}
+const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+
+document.addEventListener('alpine:init', () => {
+  Alpine.data('newsApp', () => ({
+    st: 'load', stIcon: '📰', stTitle: '', stMsg: '', stOa: '', stRetry: false,
+    days: [], items: [], day: todayStr(), cat: '', qIn: '', q: '', cur: null, bad: {}, canShare: false, toastMsg: '', _tok: '', _deep: deepId(),
+
+    get pool() { return this.q ? this.items : this.items.filter(it => it.d === this.day); },
+    get cats() { const s = []; this.pool.forEach(it => { if (s.indexOf(it.cat) < 0) s.push(it.cat); }); return s; },
+    get list() {
+      let a = this.pool.filter(it => !this.cat || it.cat === this.cat);
+      if (this.q) { const ws = this.q.toLowerCase().split(/\s+/).filter(Boolean);
+        a = a.filter(it => { const h = (it.title + ' ' + it.text + ' ' + it.place + ' ' + it.unit + ' ' + it.cat).toLowerCase(); return ws.every(w => h.indexOf(w) >= 0); }); }
+      return a;
+    },
+    get listNote() { return this.q ? 'ผลค้น "' + this.q + '" ใน 7 วัน · ' + this.list.length + ' ข่าว' : (this.list.length ? this.dayLong(this.day) + ' · ' + this.list.length + ' ข่าว' : ''); },
+    get prevDay() { const i = this.days.findIndex(d => d.d === this.day); const r = this.days.slice(i + 1).find(d => d.n); return r ? r.d : ''; },
+    get prevDayLabel() { return this.prevDay ? 'ดูข่าว' + (this.dayLabel(this.prevDay) === 'เมื่อวาน' ? 'เมื่อวาน' : 'วันที่ ' + this.dayShort(this.prevDay)) : ''; },
+    get emptyTitle() { return this.q ? 'ไม่พบข่าวที่ตรงกับคำค้น' : (this.day === todayStr() ? 'ยังไม่มีข่าววันนี้' : 'ไม่มีข่าวในวันนี้'); },
+    get curImgs() { return this.cur ? this.cur.img.filter(id => !this.bad[id]) : []; },
+
+    thumb(id, w) { return IMG_RE.test(id) ? 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + (w || 800) : ''; },
+    dayShort(d) { const [y, m, dd] = d.split('-').map(Number); return dd + ' ' + TH_MON[m - 1]; },
+    dayLabel(d) { const t = todayStr(), y = new Date(Date.now() - 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
+      if (d === t) return 'วันนี้'; if (d === y) return 'เมื่อวาน';
+      const dt = new Date(d + 'T12:00:00+07:00'); return TH_DOW[dt.getUTCDay()] + ' ' + dt.getUTCDate(); },
+    dayLong(d) { const [y, m, dd] = d.split('-').map(Number); return this.dayLabel(d) + (/^(วันนี้|เมื่อวาน)$/.test(this.dayLabel(d)) ? ' ' : ' · ') + dd + ' ' + TH_MON[m - 1] + ' ' + (y + 543); },
+    metaLine(it) { return [this.q ? this.dayLabel(it.d) : '', it.when, it.t ? 'เผยแพร่ ' + it.t + ' น.' : ''].filter(Boolean).join(' · '); },
+    toast(t) { this.toastMsg = t; clearTimeout(this._tt); this._tt = setTimeout(() => this.toastMsg = '', 2400); },
+    fail(icon, title, msg, retry, oa) { if (this.items.length && retry) { this.toast(title); return; } this.st = 'err'; this.stIcon = icon; this.stTitle = title; this.stMsg = msg; this.stRetry = !!retry; this.stOa = httpsOnly(oa); },
+    typed() { clearTimeout(this._qt); this._qt = setTimeout(() => { this.q = str(this.qIn, 40).replace(/[<>]/g, ''); this.cat = ''; }, 250); },
+    pickDay(d) { this.day = d; this.cat = ''; this.qIn = ''; this.q = ''; window.scrollTo(0, 0); },
+
+    async start() {
+      const boot = document.getElementById('boot'); if (boot) boot.hidden = true;
+      const old = ss.get(SS_KEY);   // แสดงของเดิมก่อน แล้วอัปเดตเบื้องหลัง
+      if (old) { try { this.apply(JSON.parse(old), true); } catch (e) {} }
+      try {
+        if (typeof liff === 'undefined') return this.fail('⚠️', 'เปิดไม่สำเร็จ', 'โหลดระบบ LINE ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่', true);
+        await liff.init({ liffId: LIFF_ID });
+        try { this.canShare = !!(liff.isApiAvailable && liff.isApiAvailable('shareTargetPicker')); } catch (e) { this.canShare = false; }
+        if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+        this._tok = liff.getIDToken() || '';
+        if (!this._tok) return this.fail('🔒', 'เข้าสู่ระบบไม่สำเร็จ', 'ลองปิดหน้านี้แล้วเปิดใหม่จากเมนู N3 Connect');
+        await this.load();
+      } catch (e) {
+        console.error(e);
+        this.fail('⚠️', 'เปิดข่าวไม่สำเร็จ', 'ตรวจสอบอินเทอร์เน็ต แล้วลองใหม่อีกครั้ง', true);
+      }
+    },
+    async load() {
+      const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'liffPhonebook', idToken: this._tok, op: 'news' }) });
+      const d = await r.json();
+      if (!d || !d.ok) return this.denied(d || {});
+      this.apply(d, false);
+      ss.set(SS_KEY, JSON.stringify({ days: this.days, items: this.items }));
+      console.log('[N3NEWS] โหลด ' + ((Date.now() - T0) / 1000).toFixed(1) + ' วิ · ' + this.items.length + ' ข่าว');
+    },
+    async reload() { if (!this._tok) return location.reload(); this.st = this.items.length ? 'ok' : 'load'; try { await this.load(); this.toast('อัปเดตแล้ว'); } catch (e) { this.fail('⚠️', 'อัปเดตไม่สำเร็จ', 'ลองใหม่อีกครั้ง', true); } },
+    denied(d) {
+      if (d.error === 'not_friend') return this.fail('🔒', 'ใช้ได้เฉพาะเพื่อนของ N3 Connect', 'เพิ่มเพื่อน LINE "N3 Connect" (และลงทะเบียนถ้าระบบขอ) แล้วเปิดหน้านี้ใหม่อีกครั้ง', false, d.oa);
+      if (d.error === 'bad_token' || d.error === 'no_token') return this.fail('🔒', 'การเข้าสู่ระบบหมดอายุ', 'ปิดหน้านี้แล้วเปิดใหม่จากเมนู N3 Connect', true);
+      if (d.error === 'slow_down') return this.fail('⏳', 'เปิดถี่เกินไป', 'รอสักครู่แล้วลองใหม่', true);
+      if (d.error === 'bad_op' || d.error === 'not_available') return this.fail('🛠', 'หน้าข่าวกำลังเปิดใช้', 'ตอนนี้อ่านข่าวได้โดยพิมพ์ "ข่าว" ในแชต N3 Connect');
+      return this.fail('⚠️', 'เปิดข่าวไม่สำเร็จ', 'ระบบขัดข้องชั่วคราว ลองใหม่อีกครั้ง', true);
+    },
+    apply(d, cached) {
+      this.days = cleanDays(d.days);
+      this.items = (Array.isArray(d.items) ? d.items : []).slice(0, 140).map(cleanItem).filter(Boolean);
+      if (!this.days.length) this.days = [{ d: todayStr(), n: this.items.filter(i => i.d === todayStr()).length }];
+      if (!this.days.some(x => x.d === this.day)) this.day = this.days[0].d;
+      this.st = 'ok';
+      if (this._deep && !cached) {   // ?id= → เปิดข่าวนั้นทันที · ไม่พบ/เกิน 7 วัน = อยู่หน้ารายการวันนี้
+        const it = this.items.find(i => i.id === this._deep); this._deep = '';
+        try { history.replaceState(null, '', location.pathname); } catch (e) {}
+        if (it) { this.day = it.d; this.open(it); } else this.toast('ข่าวนี้เกิน 7 วันแล้ว · แสดงข่าววันนี้แทน');
+      }
+    },
+    open(it) { this.cur = it; document.body.style.overflow = 'hidden'; },
+    closeItem() { this.cur = null; document.body.style.overflow = ''; },
+    openExt(u) { const url = httpsOnly(u); if (!url) return; try { liff.openWindow({ url, external: true }); } catch (e) { window.open(url, '_blank', 'noopener'); } },
+
+    // แชร์เข้ากลุ่ม (shareTargetPicker) · ไม่มีชื่อนักข่าว · นับครั้งอย่างเดียว
+    shareMsg(it) {
+      const link = 'https://liff.line.me/' + LIFF_ID + '?id=' + it.id;
+      const sum = it.text.replace(/\s+/g, ' ').slice(0, 120) + (it.text.length > 120 ? '…' : '');
+      const body = [
+        { type: 'text', text: '📰 ข่าว กฟน.3 · ' + this.dayLong(it.d).replace(/^(วันนี้|เมื่อวาน)[ ·]*/, ''), size: 'xs', color: '#7A288A', weight: 'bold' },
+        { type: 'text', text: it.title || 'ข่าว กฟน.3', weight: 'bold', size: 'md', wrap: true, color: '#2B0A33', margin: 'sm' }];
+      if (sum) body.push({ type: 'text', text: sum, size: 'sm', wrap: true, color: '#555555', margin: 'sm' });
+      const bubble = { type: 'bubble', size: 'kilo',
+        body: { type: 'box', layout: 'vertical', contents: body },
+        footer: { type: 'box', layout: 'vertical', contents: [{ type: 'button', style: 'primary', color: '#5C1668', height: 'sm', action: { type: 'uri', label: 'อ่านข่าว', uri: link } }] } };
+      const im = it.img.find(id => !this.bad[id]);
+      if (im) bubble.hero = { type: 'image', url: 'https://lh3.googleusercontent.com/d/' + im + '=w1024', size: 'full', aspectRatio: '20:13', aspectMode: 'cover', action: { type: 'uri', uri: link } };
+      return [{ type: 'flex', altText: (it.title || 'ข่าว กฟน.3').slice(0, 60), contents: bubble }];
+    },
+    async share(it) {
+      if (!this.canShare || !it) return;
+      try {
+        const r = await liff.shareTargetPicker(this.shareMsg(it), { isMultiple: true });
+        if (r && r.status === 'success') {
+          this.toast('ส่งแล้ว');
+          fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'liffPhonebook', idToken: this._tok, op: 'ev', ev: 'share', k: 'news' }) }).catch(() => {});
+        }
+      } catch (e) { this.toast('ส่งไม่สำเร็จ ลองใหม่อีกครั้ง'); }
+    }
+  }));
+});
+// CDN/SRI ล้ม (Alpine ไม่ขึ้น) → ข้อความแจ้ง ไม่ปล่อยจอขาว
+setTimeout(() => { if (!window.Alpine) { const b = document.getElementById('boot'); if (b) { b.hidden = false; b.textContent = '⚠️ เปิดหน้าข่าวไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วปิดเปิดใหม่ หรือพิมพ์ "ข่าว" ในแชต N3 Connect'; } } }, 8000);
+</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.17.5/cdn.min.js" integrity="sha512-6KnFhHgmSX+kDsTz55gSTvN6Q7LnjIregXoc1Tz/wvv2TLjJQ41zneZbAiHogivc0Q71Tv1OLxK9GDRjZQyscQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+</body>
+</html>

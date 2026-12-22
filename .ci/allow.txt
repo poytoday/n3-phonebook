@@ -11,3 +11,4 @@ index.html:H1:$('grp').innerHTML    # ชั่วคราว · เหตุ�
 index.html:H1:$('zones').innerHTML  # ชั่วคราว · เหตุผลเดียวกัน · ทบทวนภายใน 31/12/69
 index.html:H1:$('chips').innerHTML  # ชั่วคราว · เหตุผลเดียวกัน · ทบทวนภายใน 31/12/69
 photo.html:H2:static.line-scdn.net   # LIFF SDK edge/2 · เหตุผลเดียวกัน (หน้าใหม่ I-46 รูปพนักงาน) · ผู้ใช้อนุมัติ 17/12/69
+me.html:H2:static.line-scdn.net   # LIFF SDK edge/2 · เหตุผลเดียวกัน (หน้าใหม่ I-47 ของฉัน) · ผู้ใช้อนุมัติ 22/12/69
