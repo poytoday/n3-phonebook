@@ -7,7 +7,9 @@
 <meta name="robots" content="noindex">
 <title>ของฉัน · N3 Connect</title>
 <!-- I-47 หน้า "ของฉัน" (ปุ่มริชเมนู 👤 ของฉัน · แชตสมุดโทร) · ไม่มีข้อมูลรายชื่อในไฟล์นี้ — ข้อมูลมาจากบอท (op:'me') หลังตรวจ ID token เท่านั้น
-     แสดงเฉพาะข้อมูลของเจ้าตัว: ชื่อ · ตำแหน่ง · หน่วย · เบอร์ · สถานะรูปพนักงาน (ไม่มีรูป/รหัส/headsKey/userId)
+     แสดงเฉพาะข้อมูลของเจ้าตัว: ชื่อ · ตำแหน่ง · หน่วย · เบอร์ · สถานะรูปพนักงาน (ไม่มีรหัส/headsKey/userId/fileId ของ HR Photos)
+     I-48: รูป 3 ช่อง · คำขอของฉัน · ข้อมูลครบแค่ไหน · รูปไลน์อ่านในเครื่องเท่านั้น ไม่ส่งขึ้นเซิร์ฟเวอร์ · ห้ามเก็บรูปใน localStorage/sessionStorage
+     I-51: ปุ่ม "งานบุคลากร" เห็นเฉพาะเจ้าหน้าที่ (hr จากเซิร์ฟเวอร์) · hr.html ตรวจสิทธิ์ที่เซิร์ฟเวอร์เองทุกคำขอ
      แสดงผลด้วย x-text เท่านั้น (ห้าม innerHTML / x-html) · ลิงก์ภายนอก https:// ผ่าน liff.openWindow -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://script.google.com">
@@ -36,6 +38,19 @@
   .warn { color: var(--bad); font-size: 14px; margin-top: 8px; }
   .links { text-align: center; margin-top: 18px; display: flex; flex-direction: column; gap: 12px; }
   .links button { border: 0; background: none; font: inherit; font-size: 14px; color: var(--p); text-decoration: underline; cursor: pointer; padding: 2px; }
+  .pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .pics.two { grid-template-columns: repeat(2, 1fr); }
+  .pic { text-align: center; min-width: 0; } .pic b { display: block; font-size: 13px; margin-bottom: 6px; }
+  .frame { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 3/4; border-radius: 12px; border: 1px dashed #cdb8d6; background: var(--soft); color: var(--mut); font: inherit; font-size: 12px; padding: 0; overflow: hidden; }
+  .frame.has { border: 1px solid var(--line); cursor: zoom-in; }
+  .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cap { color: var(--mut); font-size: 12px; line-height: 1.4; margin-top: 6px; }
+  .mini { border: 0; border-radius: 9px; background: var(--soft); color: var(--p); font: inherit; font-size: 12px; font-weight: 600; padding: 9px 4px; width: 100%; margin-top: 6px; cursor: pointer; }
+  .req { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .req .badge { font-size: 12px; padding: 4px 10px; white-space: nowrap; }
+  .zoom { position: fixed; inset: 0; z-index: 20; background: rgba(20,0,25,.85); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 18px; }
+  .zoom img { max-width: 100%; max-height: 76vh; min-width: min(300px, 80vw); border-radius: 12px; object-fit: contain; }
+  .zoom button { border: 0; border-radius: 12px; background: #fff; color: var(--p); font: inherit; font-weight: 600; padding: 11px 30px; }
   .state { text-align: center; padding: 40px 16px; } .state .ic { font-size: 44px; } .state b { display: block; margin: 8px 0 4px; font-size: 17px; }
   .spin { display: inline-block; width: 18px; height: 18px; border: 3px solid var(--line); border-top-color: var(--p); border-radius: 50%; animation: sp 1s linear infinite; vertical-align: middle; } @keyframes sp { to { transform: rotate(360deg); } }
 </style>
@@ -53,6 +68,13 @@
     <div class="state" x-show="view === 'msg'">
       <div class="ic" x-text="msg.ic"></div><b x-text="msg.t"></b><div class="mut" x-text="msg.d"></div>
       <button class="btn" x-show="msg.btn" @click="msg.act && msg.act()" x-text="msg.btn"></button>
+    </div>
+
+    <!-- I-51 เฉพาะเจ้าหน้าที่บุคลากร -->
+    <div class="card" x-show="hr && (view === 'home' || view === 'unlinked')">
+      <h2>🗂 งานบุคลากร</h2>
+      <div class="mut">ค้นแฟ้มพนักงาน · ตรวจรูป · กำลังคน · เกษียณ · คำสั่งแต่งตั้ง</div>
+      <button class="btn" @click="goHr()">🗂 เปิดงานบุคลากร</button>
     </div>
 
     <!-- ยังไม่ผูกบัญชี -->
@@ -79,6 +101,24 @@
           <button class="btn ghost" @click="chat('ข้อมูลของฉัน')">✏️ แจ้งแก้ข้อมูล</button>
         </div>
 
+        <!-- I-48 รูปของฉัน -->
+        <div class="card" x-show="book">
+          <h2>🖼 รูปของฉัน</h2>
+          <div class="pics" :class="{ two: !photo }">
+            <template x-for="s in slots" :key="s.k">
+              <div class="pic">
+                <b x-text="s.t"></b>
+                <button type="button" class="frame" :class="{ has: s.src }" :disabled="!s.src" :aria-label="s.src ? 'ขยาย' + s.cap : s.empty" @click="zoom = s.src">
+                  <template x-if="s.src"><img :src="s.src" alt="" @error="broken(s.k)"></template>
+                  <template x-if="!s.src"><span x-text="s.empty"></span></template>
+                </button>
+                <div class="cap" x-text="s.cap"></div>
+                <button type="button" class="mini" x-show="s.btn" @click="chat('ข้อมูลของฉัน')" x-text="s.btn"></button>
+              </div>
+            </template>
+          </div>
+        </div>
+
         <div class="card" x-show="photo">
           <h2>📷 รูปพนักงาน</h2>
           <span class="badge" :class="photo && photo.st" x-text="photoLabel()"></span>
@@ -88,6 +128,23 @@
           <div class="mut" style="margin-top:8px">รูปใช้ในแฟ้มประวัติพนักงาน · เห็นเฉพาะแผนกบุคลากร</div>
         </div>
 
+        <!-- I-48 คำขอของฉัน -->
+        <div class="card" x-show="reqs">
+          <h2>📝 คำขอของฉัน</h2>
+          <div class="mut" x-show="reqs && !reqs.length">ยังไม่มีคำขอ</div>
+          <template x-for="(r, i) in (reqs || [])" :key="i">
+            <div class="req"><div><div x-text="r.t"></div><div class="mut" x-text="r.date ? 'ส่งเมื่อ ' + r.date : ''"></div></div>
+              <span class="badge" :class="RQ[r.st][1]" x-text="RQ[r.st][0]"></span></div>
+          </template>
+        </div>
+
+        <!-- I-48 ข้อมูลครบแค่ไหน -->
+        <div class="card" x-show="fill">
+          <h2>✅ ข้อมูลในสมุดโทร</h2>
+          <div x-text="fillText()"></div>
+          <button class="btn ghost" x-show="fill && fill.miss.length" @click="chat('ข้อมูลของฉัน')">เติมข้อมูล</button>
+        </div>
+
         <div class="links">
           <button x-show="photo" @click="chat('ถอนความยินยอมรูปพนักงาน')">ถอนความยินยอมรูปพนักงาน</button>
           <button @click="chat('วิธีใช้')">📖 วิธีใช้</button>
@@ -95,6 +152,10 @@
       </div>
     </template>
   </main>
+
+  <template x-if="zoom">
+    <div class="zoom" @click="zoom = ''"><img :src="zoom" alt="รูปขยาย"><button type="button">ปิด</button></div>
+  </template>
 </div>
 
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script>
@@ -104,11 +165,21 @@
 const LIFF_ID = '2013339041-L362zC3p';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzRRsudr5IUzUZR3942N00S2v_n3wlTqi0zXl_LnZrbC9_YmcOr9s0Db_XTfaCJ5kfO/exec';
 const ST = { none: 'ยังไม่ส่งรูป', wait: '⏳ รอตรวจ', ok: '✅ ผ่านแล้ว', redo: '↻ ขอถ่ายใหม่' };
+const RQ = { wait: ['⏳ รออนุมัติ', 'wait'], ok: ['✅ อนุมัติแล้ว', 'ok'], no: ['❌ ไม่อนุมัติ', 'redo'] };
+const httpsImg = u => /^https:\/\/[^\s"'<>]+$/.test(String(u || '')) ? String(u) : '';
+const jpegImg = b => typeof b === 'string' && /^\/9j\/[A-Za-z0-9+\/]+=*$/.test(b) ? 'data:image/jpeg;base64,' + b : '';
 let TOKEN = '';
+
+async function api(op) {
+  const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'liffPhonebook', idToken: TOKEN, op: op }) });
+  return r.json();
+}
 
 function myPage() {
   return {
-    view: 'load', me: {}, photo: null, oaMsg: '',
+    view: 'load', me: {}, photo: null, oaMsg: '', hr: false,
+    book: null, reqs: null, fill: null, lineImg: '', bookImg: '', hrImg: '', hrSt: '', zoom: '',
     msg: { ic: '', t: '', d: '', btn: '', act: null },
 
     show(ic, t, d, btn, act) { this.msg = { ic, t, d, btn: btn || '', act: act || null }; this.view = 'msg'; },
@@ -130,16 +201,36 @@ function myPage() {
     async load() {
       this.view = 'load';
       let d;
-      try {
-        const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'liffPhonebook', idToken: TOKEN, op: 'me' }) });
-        d = await r.json();
-      } catch (e) { d = { ok: false, error: 'net' }; }
+      try { d = await api('me'); } catch (e) { d = { ok: false, error: 'net' }; }
       if (!d || !d.ok) return this.fail(d);
       this.oaMsg = /^https:\/\//.test(d.oaMsg || '') ? d.oaMsg : '';
+      this.hr = d.hr === true;
       if (!d.linked) { this.view = 'unlinked'; return; }
       this.me = d.me || {}; this.photo = d.photo && ST[d.photo.st] ? d.photo : null;
+      this.book = d.book && typeof d.book === 'object' ? { official: !!d.book.official } : null;
+      this.bookImg = this.book ? httpsImg(d.book.url) : '';
+      this.reqs = Array.isArray(d.reqs) ? d.reqs.filter(r => r && RQ[r.st]).slice(0, 5) : null;
+      this.fill = d.fill && Array.isArray(d.fill.miss) ? d.fill : null;
       this.view = 'home';
+      if (this.book) { this.loadLine(); this.loadHr(); }   // โหลดรูปหลังหน้าแสดงแล้ว · ล้ม = กรอบว่าง ไม่กระทบส่วนอื่น
+    },
+    async loadLine() { try { const p = await liff.getProfile(); this.lineImg = httpsImg(p && p.pictureUrl); } catch (e) { this.lineImg = ''; } },
+    async loadHr() {
+      if (!this.photo || this.photo.st === 'none') return;
+      this.hrSt = 'load';
+      try { const d = await api('mephoto'); this.hrImg = d && d.ok ? jpegImg(d.img) : ''; this.hrSt = d && d.ok ? '' : 'err'; } catch (e) { this.hrSt = 'err'; }
+    },
+    broken(k) { if (k === 'line') this.lineImg = ''; else if (k === 'book') this.bookImg = ''; else this.hrImg = ''; },
+    get slots() {
+      const off = !!(this.book && this.book.official), no = 'ยังไม่มีรูป';
+      const a = [{ k: 'line', t: '💬 ไลน์', src: this.lineImg, empty: no, cap: 'รูปโปรไฟล์ไลน์', btn: this.lineImg && !off ? 'ใช้ในสมุดโทร' : '' },
+        { k: 'book', t: '📒 สมุดโทร', src: this.bookImg, empty: no, cap: off ? 'รูปทางการ · เปลี่ยนรูปแจ้งแอดมิน' : 'คนที่ใช้สมุดโทรเห็น', btn: '' }];
+      if (this.photo) a.push({ k: 'hr', t: '📷 รูปพนักงาน', src: this.hrImg, empty: this.hrSt === 'load' ? 'กำลังโหลด…' : this.hrSt === 'err' ? 'แสดงรูปไม่ได้ตอนนี้' : no, cap: 'เห็นเฉพาะคุณและแผนกบุคลากร', btn: '' });
+      return a;
+    },
+    fillText() {
+      const f = this.fill; if (!f) return '';
+      return f.miss.length ? 'ครบ ' + f.done + ' จาก ' + f.total + ' · ยังไม่มี' + f.miss.join(' · ') : 'ข้อมูลครบแล้ว';
     },
     photoLabel() { return this.photo ? ST[this.photo.st] : ''; },
     photoDate() {
@@ -147,6 +238,7 @@ function myPage() {
       return (p.st === 'ok' ? 'ผ่านเมื่อ ' : p.st === 'redo' ? 'แจ้งเมื่อ ' : 'ส่งเมื่อ ') + p.date;
     },
     goPhoto() { location.href = './photo.html'; },   // หน้าเดิมของ I-46 (LIFF เดียวกัน)
+    goHr() { location.href = './hr.html'; },   // I-51 (LIFF เดียวกัน)
     open(url) { if (/^https:\/\//.test(url || '')) liff.openWindow({ url: url, external: false }); },
     chat(text) {   // เปิดแชต N3 Connect พร้อมข้อความ (ผู้ใช้กดส่งเอง)
       if (this.oaMsg) return this.open(this.oaMsg + encodeURIComponent(text));

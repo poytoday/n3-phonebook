@@ -60,14 +60,19 @@
   tr.click { cursor: pointer; } .warn { color: var(--bad); }
   .li { padding: 10px 0; border-bottom: 1px solid var(--line); } .li:last-child { border-bottom: 0; }
   .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 30; max-width: 90vw; text-align: center; }
+  .file { display: flex; gap: 12px; align-items: flex-start; } .file .fx { flex: 1; min-width: 0; } .file .bk { width: 84px; flex: 0 0 auto; text-align: center; } .file .bk img { width: 84px; height: 84px; object-fit: cover; border-radius: 12px; display: block; }
+  .big { width: 100%; max-width: 420px; margin: 0 auto; border-radius: 12px; overflow: hidden; background: var(--soft); position: relative; min-height: 120px; } .big img { width: 100%; display: block; } .big .spin { position: absolute; right: 10px; top: 10px; }
+  .hist { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0; } .hist button { flex: 0 0 auto; width: 76px; border: 2px solid transparent; background: none; padding: 0; font: inherit; font-size: 11px; color: var(--ink); border-radius: 10px; } .hist button.on { border-color: var(--p); }
+  .hist img, .hist .no { width: 72px; height: 96px; object-fit: cover; border-radius: 8px; display: block; background: var(--soft); } .hist .no { display: flex; align-items: center; justify-content: center; color: var(--mut); }
+  .kv { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .kv:last-child { border-bottom: 0; } .kv span:first-child { flex: 0 0 104px; color: var(--mut); font-size: 13px; } .kv span:last-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .spin { display: inline-block; width: 18px; height: 18px; border: 3px solid var(--line); border-top-color: var(--p); border-radius: 50%; animation: sp 1s linear infinite; vertical-align: middle; } @keyframes sp { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
 <div x-data="hrPhoto()" x-init="boot()" x-cloak>
   <header>
-    <h1 x-text="review ? '🗂 ตรวจรูปพนักงาน' : '📷 ส่งรูปพนักงาน'"></h1>
-    <div class="sub">ข้อมูลลับ · ใช้ในแฟ้มประวัติพนักงาน · เห็นเฉพาะแผนกบุคลากร</div>
+    <h1 x-text="review ? (tab === 'find' ? '🔎 ค้นพนักงาน' : '🗂 ตรวจรูปพนักงาน') : '📷 ส่งรูปพนักงาน'"></h1>
+    <div class="sub">ข้อมูลลับ · เห็นเฉพาะบุคลากรและผู้ดูแลระบบ</div>
     <div class="tabs" x-show="review && role && view !== 'cam' && view !== 'preview'">
       <template x-for="t in TABS" :key="t.k">
         <button class="tab" :class="{ on: tab === t.k }" @click="openTab(t.k)" x-text="t.l + (cnt[t.k] != null ? ' ' + cnt[t.k] : '')"></button>
@@ -76,6 +81,7 @@
   </header>
 
   <main>
+    <a class="mut" x-show="fromHr && view !== 'cam' && view !== 'preview'" href="./hr.html?b=1" style="display:inline-block;padding:2px 2px 12px;color:var(--p)">‹ กลับเมนูงานบุคลากร</a>
     <!-- โหลด / ข้อความสถานะ -->
     <div class="state" x-show="view === 'load'"><span class="spin"></span><div class="mut" style="margin-top:10px" x-text="busyMsg || 'กำลังโหลด…'"></div></div>
     <div class="state" x-show="view === 'msg'">
@@ -142,6 +148,78 @@
           <label class="tick"><input type="checkbox" x-model="proxyOk"><span>เจ้าของรูปยินยอมแล้ว (ลงนามในแบบฟอร์มกระดาษ/ยินยอมต่อหน้า) · ระบบบันทึกชื่อผู้ถ่ายแทน</span></label>
           <button class="btn" :disabled="!proxyOk || busy" @click="goShoot(pick.t)">📷 เปิดกล้องถ่ายแทน</button>
         </div>
+      </div>
+    </template>
+
+    <!-- I-51 ค้นพนักงาน -->
+    <template x-if="view === 'find'">
+      <div class="card">
+        <h2>ค้นพนักงาน</h2>
+        <input type="search" autocomplete="off" placeholder="รหัส 6 หลัก หรือชื่อ-นามสกุล" aria-label="รหัส 6 หลัก หรือชื่อ-นามสกุล" x-model="fq" @input.debounce.450ms="doFind()">
+        <div class="mut" style="margin-top:8px" x-text="findNote()"></div>
+        <template x-for="p in fitems" :key="p.t">
+          <div class="li" role="button" tabindex="0" @click="openFile(p.t)" @keydown.enter="openFile(p.t)" style="cursor:pointer">
+            <b x-text="p.name + ' ' + p.surname"></b>
+            <div class="mut" x-text="[p.pos, p.unit].filter(Boolean).join(' · ')"></div>
+          </div>
+        </template>
+      </div>
+    </template>
+
+    <!-- I-51 แฟ้มพนักงาน -->
+    <template x-if="view === 'file' && file">
+      <div>
+        <div class="card file">
+          <div class="fx">
+            <h2 x-text="file.name + ' ' + file.surname" style="margin-bottom:4px"></h2>
+            <div x-text="file.pos || 'ไม่มีข้อมูลตำแหน่งในระบบ'"></div>
+            <div class="mut" x-text="[file.sec, file.unit].filter(Boolean).join(' · ')"></div>
+            <div style="margin-top:8px" x-show="file.type"><span class="badge" x-text="file.type"></span></div>
+          </div>
+          <div class="bk"><img x-show="file.book" :src="file.book ? 'data:image/jpeg;base64,' + file.book : ''" alt="รูปในสมุดโทร"><div class="mut" style="font-size:11px" x-text="file.book ? '📒 รูปสมุดโทร' : '📒 ยังไม่มีรูปสมุดโทร'"></div></div>
+        </div>
+        <div class="card">
+          <h2>📷 รูปพนักงาน</h2>
+          <div x-show="file.wd">
+            <div class="warn">ถอนความยินยอมแล้ว จึงไม่แสดงรูป</div>
+            <button class="btn ghost" @click="openTab('wd')">ดูคำขอถอน</button>
+          </div>
+          <div x-show="!file.wd && !file.pics.length" class="mut">ยังไม่ส่งรูป</div>
+          <template x-if="!file.wd && cur()">
+            <div>
+              <div class="big" x-show="cur().has"><span class="spin" x-show="!fimg[cur().rid + finfo]"></span><img :src="'data:image/jpeg;base64,' + (fimg[cur().rid + finfo] || cur().thumb)" alt="รูปพนักงาน"></div>
+              <div class="mut" x-show="!cur().has">รูปนี้ลบแล้ว</div>
+              <div style="margin-top:10px"><span class="badge" x-text="cur().label"></span> <span class="mut" x-text="cur().at + (cur().proxy ? ' · ถ่ายแทน' : '')"></span></div>
+              <div class="mut" x-text="'📍 ใกล้ ' + (cur().near || '-') + (cur().km !== '' && cur().km != null ? ' (~' + cur().km + ' กม.)' : '') + (Number(cur().acc) > 200 ? ' · ไม่แม่นยำ' : '')"></div>
+              <div class="warn" x-show="cur().reason" x-text="'↻ ' + cur().reason"></div>
+              <button class="btn ghost" x-show="cur().has" @click="finfo = !finfo; loadImg()" x-text="finfo ? 'ดูรูปไม่มีข้อมูล' : 'ดูรูปมีแถบข้อมูล'"></button>
+              <div class="row" x-show="cur().st === 'pending'">
+                <button class="btn ok" :disabled="busy" @click="decide(cur(), true)">✅ ผ่าน</button>
+                <button class="btn bad" :disabled="busy" @click="askRedo(Object.assign({ name: file.name + ' ' + file.surname }, cur()))">↻ ถ่ายใหม่</button>
+              </div>
+              <div x-show="file.pics.length > 1" style="margin-top:14px">
+                <div class="mut" x-text="'🕘 รูปที่เคยส่ง ' + file.sent + ' ครั้ง' + (file.sent > file.pics.length ? ' (แสดง ' + file.pics.length + ')' : '')"></div>
+                <div class="hist">
+                  <template x-for="(h, i) in file.pics" :key="h.rid">
+                    <button :class="{ on: i === fi }" @click="fi = i; loadImg()"><img x-show="h.thumb" :src="h.thumb ? 'data:image/jpeg;base64,' + h.thumb : ''" alt=""><span class="no" x-show="!h.thumb">ลบแล้ว</span><span x-text="h.label"></span></button>
+                  </template>
+                </div>
+              </div>
+            </div>
+          </template>
+          <button class="btn" x-show="file.shoot" @click="shootFor()" x-text="file.wd || !file.pics.length ? '📷 ถ่ายแทน' : '📷 ถ่ายแทน (ถ่ายใหม่)'"></button>
+        </div>
+        <template x-if="info">
+          <div class="card">
+            <h2>📋 ประวัติ</h2>
+            <template x-for="(r, i) in info.rows" :key="i"><div class="kv"><span x-text="r[0]"></span><span x-text="r[1]"></span></div></template>
+            <div x-show="info.orders.length" style="margin-top:12px"><b style="font-size:14px">📜 ประวัติคำสั่ง</b></div>
+            <template x-for="(o, i) in info.orders" :key="'o' + i">
+              <div class="li"><b x-text="o.ref + (o.type ? ' · ' + o.type : '')"></b><div class="mut" x-text="'มีผล ' + o.eff + (o.wait ? ' (รอมีผล)' : '') + (o.unv ? ' (ยังไม่ทวน)' : '')"></div><div x-text="(o.from || '-') + ' → ' + (o.to || '-')"></div></div>
+            </template>
+          </div>
+        </template>
+        <button class="btn ghost" @click="openTab('find')">‹ ค้นคนอื่น</button>
       </div>
     </template>
 
@@ -336,6 +414,7 @@ const ERR = {
 };
 const TOAST = {
   restart: 'หมดเวลาถ่ายแล้ว เริ่มใหม่อีกครั้งนะคะ', stale: 'เวลาในรูปเกิน 5 นาทีแล้ว ถ่ายใหม่อีกครั้งนะคะ', bad_image: 'รูปไม่สมบูรณ์ ถ่ายใหม่อีกครั้งนะคะ',
+  link_expired: 'ลิงก์หมดอายุแล้ว ค้นใหม่ได้ในหน้านี้เลยค่ะ', too_many: 'ค้นถี่เกินไป รอสัก 10 นาทีแล้วลองใหม่นะคะ',
   pick_again: 'เลือกชื่อใหม่อีกครั้งนะคะ', gone: 'รายการนี้เปลี่ยนไปแล้ว โหลดใหม่ให้แล้วค่ะ', need_reason: 'เลือกเหตุผลก่อนนะคะ', bad_consent: 'ติ๊กยินยอมก่อนนะคะ',
 };
 let TOKEN = '', STREAM = null;
@@ -381,7 +460,8 @@ function fitText(ctx, s, max) {   // ตัดท้ายด้วย … ถ�
 
 function hrPhoto() {
   return {
-    TABS: [{ k: 'pending', l: '⏳ รอตรวจ' }, { k: 'ok', l: '✅ ผ่าน' }, { k: 'redo', l: '↻ ถ่ายใหม่' }, { k: 'proxy', l: '📷 ถ่ายแทน' }, { k: 'wd', l: '🙅 คำขอถอน' }, { k: 'sum', l: '📊 รูปพนักงาน' }],
+    TABS: [{ k: 'find', l: '🔎 ค้นพนักงาน' }, { k: 'pending', l: '⏳ รอตรวจ' }, { k: 'ok', l: '✅ ผ่าน' }, { k: 'redo', l: '↻ ถ่ายใหม่' }, { k: 'proxy', l: '📷 ถ่ายแทน' }, { k: 'wd', l: '🙅 คำขอถอน' }, { k: 'sum', l: '📊 รูปพนักงาน' }],
+    fromHr: /[?&]from=hr(&|$)/.test(location.search),
     review: /(^|[?&])m=review(&|$)/.test(location.search), role: '', view: 'load', busy: false, busyMsg: '', toast: '',
     msg: { ic: '', t: '', d: '', btn: '', href: '', act: null },
     me: {}, status: null, left: 5, consented: false, ver: '', consent: [], reasons: [], agree: false,
@@ -390,6 +470,7 @@ function hrPhoto() {
     shotAt: 0, img: '', img2: '', thumb: '', prevUrl: '',
     tab: 'pending', cnt: {}, items: [], page: 1, pages: 1, full: null, redo: null, reason: '',
     q: '', found: [], pick: null, proxyOk: false, wds: [], units: [], miss: [], missUnit: '',
+    fq: '', fitems: [], fdone: '', fmore: false, file: null, fi: 0, finfo: false, fimg: {}, info: null, _fn: 0,   // I-51 ค้นพนักงาน/แฟ้ม
 
     say(t) { this.toast = t; clearTimeout(this._tt); this._tt = setTimeout(() => this.toast = '', 3200); },
     show(ic, t, d, btn, act, href) { this.stopCam(); this.msg = { ic, t, d, btn: btn || '', act: act || null, href: href || '' }; this.view = 'msg'; },
@@ -422,7 +503,9 @@ function hrPhoto() {
       Object.assign(this, { role: d.role, ver: d.ver, consent: d.consent || [], reasons: d.reasons || [] });
       if (this.review) {
         if (!d.role) return this.fail({ error: 'forbidden' });
-        return this.openTab('pending');
+        const u = new URLSearchParams(location.search), k = u.get('tab');
+        if (k === 'find' && u.get('t')) { this.tab = 'find'; return this.openFile(u.get('t')); }   // จากแชต (โทเคนสุ่ม 10 นาที) หรือจากเมนูงานบุคลากร
+        return this.openTab(this.TABS.some(x => x.k === k) ? k : 'pending');
       }
       if (!d.linked) return this.fail({ error: 'not_linked' });
       Object.assign(this, { me: d.me, status: d.status || null, left: d.left, consented: d.consented });
@@ -525,7 +608,8 @@ function hrPhoto() {
 
     // ---------- หน้าตรวจ (สิทธิ์ตรวจซ้ำฝั่งเซิร์ฟเวอร์ทุกครั้ง) ----------
     openTab(k) {
-      this.tab = k; this.full = null; this.redo = null;
+      this.tab = k; this.full = null; this.redo = null; this.file = null; this.info = null; this.fimg = {};
+      if (k === 'find') { this.fq = ''; this.fitems = []; this.fdone = ''; this.view = 'find'; return; }
       if (k === 'proxy') { this.view = 'proxy'; return; }
       if (k === 'wd') return this.loadWd();
       if (k === 'sum') return this.loadSum();
@@ -548,8 +632,10 @@ function hrPhoto() {
       if (!ok && !this.reason) return this.say(TOAST.need_reason);
       this.busy = true; const d = await this.call({ sub: 'decide', rid: x.rid, ok, reason: ok ? '' : this.reason }); this.busy = false;
       this.full = null; this.redo = null;
-      if (!d.ok) { if (this.fail(d) === 'toast') this.loadList(this.page); return; }
+      const f = this.file;
+      if (!d.ok) { if (this.fail(d) === 'toast') { if (f) this.openFile(f.t); else this.loadList(this.page); } return; }
       this.say(ok ? '✅ ผ่านแล้ว' : '↻ ส่งคำขอถ่ายใหม่แล้ว' + (d.pushed ? ' · แจ้งเจ้าตัวแล้ว' : ' · เจ้าตัวยังไม่ผูกบัญชี'));
+      if (f) return this.openFile(f.t);
       this.loadList(this.items.length === 1 && this.page > 1 ? this.page - 1 : this.page);
     },
     async doSearch() {
@@ -558,6 +644,48 @@ function hrPhoto() {
       this.busy = true; const d = await this.call({ sub: 'search', q: this.q.trim() }); this.busy = false;
       if (!d.ok) return this.fail(d);
       this.found = d.items;
+    },
+    // ---------- I-51 ค้นพนักงาน / แฟ้ม · รหัสส่งใน body เท่านั้น ห้ามใส่ใน URL ----------
+    findNote() {
+      const q = this.fq.trim(), num = /^[\d\s-]+$/.test(q);
+      if (!q) return 'พนักงานบางส่วนและลูกจ้างยังไม่มีรหัสในระบบ ให้ค้นด้วยชื่อแทนนะคะ';
+      if (num && !/^\d{6}$/.test(q)) return 'พิมพ์รหัสให้ครบ 6 หลัก';
+      if (!num && q.length < 2) return 'พิมพ์ชื่ออย่างน้อย 2 ตัว';
+      if (this.fdone !== q) return 'กำลังค้น…';
+      return this.fitems.length ? (this.fmore ? 'แสดง 20 คนแรก พิมพ์ชื่อให้ยาวขึ้นเพื่อให้แคบลง' : '') : num ? 'ไม่พบรหัสนี้ในระบบ ลองค้นด้วยชื่อนะคะ' : 'ไม่พบชื่อนี้';
+    },
+    async doFind() {
+      const q = this.fq.trim(), num = /^[\d\s-]+$/.test(q), n = ++this._fn; this.fitems = []; this.fdone = '';
+      if (num ? !/^\d{6}$/.test(q) : q.length < 2) return;
+      const d = await this.call({ sub: 'lookup', q }); if (n !== this._fn || this.view !== 'find') return;   // พิมพ์ต่อ/ออกจากหน้าแล้ว = ทิ้งผลเก่า
+      if (!d.ok) return this.fail(d);
+      if (d.file) return this.setFile(d.file);
+      this.fitems = d.items || []; this.fmore = !!d.more; this.fdone = q;
+    },
+    async openFile(t) {
+      this.view = 'load'; this.busyMsg = 'เปิดแฟ้ม…';
+      const d = await this.call({ sub: 'lookup', t }); this.busyMsg = '';
+      if (!d.ok) { if (this.fail(d) === 'toast') this.openTab('find'); return; }
+      if (d.file) return this.setFile(d.file);
+      this.openTab('find'); this.fitems = d.items || [];   // รหัสซ้ำ: ให้เลือกคน
+    },
+    setFile(f) {
+      this.fq = ''; this.fitems = []; this.file = f; this.fi = Math.max(0, f.main); this.finfo = false; this.fimg = {}; this.info = null;
+      this.view = 'file'; window.scrollTo(0, 0); this.loadImg(); this.loadInfo();
+    },
+    cur() { return this.file && this.file.pics[this.fi]; },
+    async loadImg() {
+      const c = this.cur(), k = c && c.rid + this.finfo, f = this.file; if (!c || !c.has || this.fimg[k]) return;
+      const d = await this.call({ sub: 'view', rid: c.rid, plain: !this.finfo }); if (this.file !== f) return;
+      if (d.ok) this.fimg[k] = d.img; else this.fail(d);
+    },
+    async loadInfo() {   // เฟส 2 (31_HrDesk) · บอทยังไม่มี = ไม่แสดงกล่องประวัติ
+      const f = this.file, d = await this.call({ op: 'hrdesk', sub: 'person', t: f.t });
+      if (this.file === f && d && d.ok && d.desk === 1) this.info = d;
+    },
+    shootFor() {
+      const f = this.file; this.openTab('proxy');
+      this.q = ''; this.found = []; this.proxyOk = false; this.pick = { t: f.shoot, name: f.name, surname: f.surname, pos: f.pos, unit: f.unit };
     },
     async loadWd() {
       this.view = 'load'; const d = await this.call({ sub: 'withdrawals' }); if (!d.ok) return this.fail(d);

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>งานบุคลากร · N3 Connect</title>
+<!-- I-51 งานบุคลากร เฟส 2 (แชต ERP) · ไม่มีข้อมูลรายชื่อในไฟล์นี้ — ทุกอย่างมาจากบอทหลังตรวจ ID token + สิทธิ์ hrphoto ฝั่งเซิร์ฟเวอร์ · ดูอย่างเดียว
+     แฟ้มพนักงาน/รูปอยู่ใน photo.html · แสดงผลด้วย x-text เท่านั้น (ห้าม innerHTML / x-html) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.17.5/cdn.min.js" integrity="sha512-6KnFhHgmSX+kDsTz55gSTvN6Q7LnjIregXoc1Tz/wvv2TLjJQ41zneZbAiHogivc0Q71Tv1OLxK9GDRjZQyscQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<style>
+  :root { --p:#5C1668; --p2:#7A288A; --g:#F4B41A; --ink:#2B0A33; --mut:#7d6f82; --bg:#F6F1F8; --line:#eadff0; --soft:#F3EAF6; --ok:#1E8E3E; --bad:#C5221F; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [x-cloak] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Prompt', system-ui, sans-serif; font-size: 15px; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--p); color: #fff; padding: 12px 14px; box-shadow: 0 2px 8px rgba(60,10,70,.25); }
+  h1 { margin: 0; font-size: 17px; font-weight: 600; }
+  .sub { font-size: 12px; color: #f2dff6; margin-top: 2px; }
+  main { padding: 12px 12px 60px; max-width: 720px; margin: 0 auto; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .card h2 { margin: 0 0 8px; font-size: 16px; color: var(--p); }
+  .mut { color: var(--mut); font-size: 13px; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 12px; padding: 13px; font: inherit; font-weight: 600; background: var(--p); color: #fff; margin-top: 10px; text-align: center; text-decoration: none; }
+  .btn.ghost { background: var(--soft); color: var(--p); }
+  .btn.ok { background: var(--ok); } .btn.bad { background: #fff; color: var(--bad); border: 1px solid var(--bad); }
+  .btn:disabled { opacity: .45; }
+  .row { display: flex; gap: 8px; } .row > * { flex: 1; }
+  .state { text-align: center; padding: 40px 16px; } .state .ic { font-size: 44px; } .state b { display: block; margin: 8px 0 4px; font-size: 17px; }
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--soft); color: var(--p); font-size: 13px; font-weight: 600; }
+  select, input[type=search] { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 11px; font: inherit; font-size: 16px; background: #fff; color: var(--ink); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; } th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: right; } th:first-child, td:first-child { text-align: left; }
+  tr.click { cursor: pointer; } .warn { color: var(--bad); }
+  .li { padding: 10px 0; border-bottom: 1px solid var(--line); } .li:last-child { border-bottom: 0; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 30; max-width: 90vw; text-align: center; }
+  .spin { display: inline-block; width: 18px; height: 18px; border: 3px solid var(--line); border-top-color: var(--p); border-radius: 50%; animation: sp 1s linear infinite; vertical-align: middle; } @keyframes sp { to { transform: rotate(360deg); } }
+  .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .menu button { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 14px; padding: 16px 12px; min-height: 92px; font: inherit; font-weight: 600; text-align: left; } .menu button.main { grid-column: 1 / -1; min-height: 0; background: var(--p); color: #fff; }
+  .menu button small { display: block; font-weight: 400; font-size: 12px; color: var(--mut); margin-top: 2px; } .menu button.main small { color: #f2dff6; } .menu .ic { display: block; font-size: 24px; } .menu .main .ic { display: inline; margin-right: 6px; }
+  .sec { font-size: 13px; color: var(--mut); margin: 16px 2px 8px; } .nums { display: flex; gap: 10px; } .nums div { flex: 1; } .nums b { display: block; font-size: 22px; color: var(--p); } .nums span { font-size: 12px; color: var(--mut); }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; } .chip { flex: 0 0 auto; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; } .chip.on { background: var(--p); border-color: var(--p); color: #fff; font-weight: 600; }
+  .li.tap { cursor: pointer; } .cell { border: 0; background: none; font: inherit; color: var(--p); text-decoration: underline; padding: 6px 0; min-width: 36px; text-align: right; } .cell:disabled { color: var(--mut); text-decoration: none; }
+</style>
+</head>
+<body>
+<div x-data="hrDesk()" x-init="boot()" x-cloak>
+  <header><h1>🗂 งานบุคลากร</h1><div class="sub">ข้อมูลลับ · เห็นเฉพาะบุคลากรและผู้ดูแลระบบ · ดูอย่างเดียว</div></header>
+  <main>
+    <div class="state" x-show="view === 'load'"><span class="spin"></span><div class="mut" style="margin-top:10px">กำลังโหลด…</div></div>
+    <div class="state" x-show="view === 'msg'"><div class="ic" x-text="msg.ic"></div><b x-text="msg.t"></b><div class="mut" x-text="msg.d"></div><button class="btn" x-show="msg.act" @click="msg.act()" x-text="msg.btn"></button></div>
+
+    <template x-if="view === 'home'">
+      <div>
+        <div class="menu"><button class="main" @click="photo('find')"><span class="ic">🔎</span>ค้นพนักงาน<small>รหัส 6 หลัก หรือชื่อ → แฟ้ม + รูป</small></button></div>
+        <div class="sec">รูปพนักงาน</div>
+        <div class="menu">
+          <button @click="photo('pending')"><span class="ic">⏳</span>ตรวจรูป</button><button @click="photo('proxy')"><span class="ic">📷</span>ถ่ายแทน</button>
+          <button @click="photo('wd')"><span class="ic">🙅</span>คำขอถอน</button><button @click="photo('sum')"><span class="ic">📊</span>สรุปรูป</button>
+        </div>
+        <div class="sec">ข้อมูลบุคลากร</div>
+        <div class="menu">
+          <button @click="go('man')"><span class="ic">👥</span>กำลังคน<small>พนักงาน/ลูกจ้าง รายหน่วย</small></button><button @click="go('retire')"><span class="ic">🎓</span>เกษียณ<small>รายชื่อตามปี</small></button>
+          <button @click="go('orders')"><span class="ic">📜</span>คำสั่งแต่งตั้ง<small>เดิม → ใหม่</small></button><button x-show="vacant" @click="go('vacant')"><span class="ic">🪑</span>ตำแหน่งว่าง<small>จากไฟล์ ERP</small></button>
+          <button @click="go('gap')"><span class="ic">⚠️</span>ข้อมูลไม่ครบ<small>รหัส · เบอร์ · รูป</small></button>
+        </div>
+      </div>
+    </template>
+
+    <template x-if="view === 'man'">
+      <div class="card"><h2>👥 กำลังคน กฟน.3</h2>
+        <div class="nums"><div><b x-text="num(d.tot.all)"></b><span>รวม</span></div><div><b x-text="num(d.tot.emp)"></b><span>พนักงาน</span></div><div><b x-text="num(d.tot.con)"></b><span>ลูกจ้าง</span></div></div>
+        <div class="mut" style="margin:8px 0" x-text="'นับจากสมุดโทร · ไม่รวมเขตอื่น/ส่วนกลาง ' + num(d.tot.other) + ' คน · แตะหน่วยเพื่อดูรายชื่อ'"></div>
+        <table><tr><th>หน่วย</th><th>พนักงาน</th><th>ลูกจ้าง</th><th>รวม</th></tr>
+          <template x-for="u in d.units" :key="u.unit"><tr class="click" @click="go('manlist', { unit: u.unit })"><td x-text="u.unit || '(ไม่ระบุหน่วย)'"></td><td x-text="u.emp"></td><td x-text="u.con"></td><td x-text="u.all"></td></tr></template></table>
+      </div>
+    </template>
+
+    <template x-if="view === 'retire'">
+      <div class="card"><h2>🎓 เกษียณ</h2>
+        <div class="chips"><template x-for="y in d.years" :key="y.year"><button class="chip" :class="{ on: y.year === d.year }" @click="go('retire', { year: y.year })" x-text="y.year + ' · ' + y.n + ' คน'"></button></template></div>
+        <div class="mut" x-text="(d.year ? 'เกษียณ 30 ก.ย. ' + d.year + (d.year === d.fy ? ' (ปีงบนี้)' : '') + ' · ' : '') + 'มีข้อมูลปีเกษียณ ' + num(d.known) + ' จาก ' + num(d.all) + ' คน รายชื่อจึงยังไม่ครบทุกคน'"></div>
+      </div>
+    </template>
+
+    <template x-if="view === 'orders'">
+      <div class="card"><h2>📜 คำสั่งแต่งตั้ง</h2><div class="mut" x-show="!d.items.length">ไม่มีข้อมูลในระบบ</div>
+        <template x-for="o in d.items" :key="o.ref + o.eff"><div class="li tap" @click="go('order', { ref: o.ref, eff: o.eff })"><b x-text="o.ref"></b> <span class="badge" x-show="o.wait">🟡 รอมีผล</span><div class="mut" x-text="'มีผล ' + o.at + ' · กฟน.3 ' + o.n3 + ' คน' + (o.n > o.n3 ? ' · ทั้งหมด ' + o.n : '')"></div></div></template>
+      </div>
+    </template>
+
+    <template x-if="view === 'order'">
+      <div class="card"><h2 x-text="'📜 ' + d.ref"></h2><div class="mut" x-text="'มีผล ' + d.at"></div>
+        <div class="chips" style="margin-top:10px" x-show="d.items.some(x => x.n3) && d.items.some(x => !x.n3)"><button class="chip" :class="{ on: only }" @click="only = true">เฉพาะ กฟน.3</button><button class="chip" :class="{ on: !only }" @click="only = false">ทั้งหมด</button></div>
+        <template x-for="(r, i) in ordRows()" :key="i"><div class="li tap" @click="open(r.name, '')"><b x-text="r.name"></b> <span class="mut" x-text="r.type + (r.unv ? ' (ยังไม่ทวน)' : '')"></span><div x-text="(r.from || '-') + ' → ' + (r.to || '-')"></div></div></template>
+      </div>
+    </template>
+
+    <template x-if="view === 'vacant'">
+      <div class="card"><h2 x-text="'🪑 ตำแหน่งว่าง ' + d.items.length"></h2><div class="mut" x-show="d.at" x-text="'ข้อมูล ' + d.at"></div>
+        <template x-for="(v, i) in d.items" :key="i"><div class="li"><b x-text="v.pos"></b><div class="mut" x-text="v.unit"></div></div></template></div>
+    </template>
+
+    <template x-if="view === 'gap'">
+      <div class="card"><h2>⚠️ ข้อมูลไม่ครบ</h2>
+        <div class="nums"><div><b x-text="num(d.tot.id)"></b><span>ไม่มีรหัส</span></div><div><b x-text="num(d.tot.tel)"></b><span>ไม่มีเบอร์</span></div><div><b x-text="num(d.tot.pic)"></b><span>ยังไม่ส่งรูป</span></div></div>
+        <div class="mut" style="margin:8px 0" x-text="'จาก ' + num(d.tot.all) + ' คน · แตะตัวเลขเพื่อดูรายชื่อ'"></div>
+        <table><tr><th>หน่วย</th><th>รหัส</th><th>เบอร์</th><th>รูป</th></tr>
+          <template x-for="u in d.units" :key="u.unit"><tr><td x-text="u.unit || '(ไม่ระบุหน่วย)'"></td>
+            <td><button class="cell" :disabled="!u.id" @click="go('gaplist', { unit: u.unit, k: 'id' })" x-text="u.id"></button></td><td><button class="cell" :disabled="!u.tel" @click="go('gaplist', { unit: u.unit, k: 'tel' })" x-text="u.tel"></button></td><td><button class="cell" :disabled="!u.pic" @click="go('gaplist', { unit: u.unit, k: 'pic' })" x-text="u.pic"></button></td></tr></template></table>
+      </div>
+    </template>
+
+    <!-- รายชื่อ (กำลังคน · เกษียณ · ข้อมูลไม่ครบ) -->
+    <template x-if="['manlist', 'gaplist', 'retire'].includes(view)">
+      <div class="card"><h2 x-show="view !== 'retire'" x-text="(view === 'gaplist' ? { id: 'ไม่มีรหัส', tel: 'ไม่มีเบอร์', pic: 'ยังไม่ส่งรูป' }[d.k] + ' · ' : '') + (d.unit || '(ไม่ระบุหน่วย)') + ' · ' + d.items.length + ' คน'"></h2>
+        <template x-for="(p, i) in d.items" :key="i"><div class="li tap" @click="open(p.name + ' ' + p.surname, p.unit)"><b x-text="p.name + ' ' + p.surname"></b> <span class="badge" x-show="p.type === 'ลูกจ้าง'">ลูกจ้าง</span><div class="mut" x-text="[p.pos, p.sec, view === 'manlist' || view === 'gaplist' ? '' : p.unit].filter(Boolean).join(' · ')"></div></div></template>
+      </div>
+    </template>
+
+    <button class="btn ghost" x-show="stack.length && view !== 'home' && view !== 'load'" @click="back()">‹ กลับ</button>
+  </main>
+  <div class="toast" x-show="toast" x-text="toast"></div>
+</div>
+
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script>
+<script>
+'use strict';
+// ค่าเหล่านี้ไม่ใช่ความลับ (LIFF ID / URL บอท) — ถ้าไม่มี ID token ที่ผ่านการตรวจ บอทจะไม่ตอบข้อมูลใดๆ
+const LIFF_ID = '2013339041-L362zC3p';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzRRsudr5IUzUZR3942N00S2v_n3wlTqi0zXl_LnZrbC9_YmcOr9s0Db_XTfaCJ5kfO/exec';
+let TOKEN = '';
+async function api(body) {
+  const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: 'liffPhonebook', idToken: TOKEN, op: 'hrdesk' }, body)) });
+  return r.json();
+}
+function hrDesk() {
+  return {
+    view: 'load', d: null, vacant: false, only: true, stack: [], here: null, toast: '', msg: { ic: '', t: '', d: '', btn: '', act: null }, _n: 0,
+    num(n) { return Number(n || 0).toLocaleString('th-TH'); },
+    say(t) { this.toast = t; clearTimeout(this._t); this._t = setTimeout(() => this.toast = '', 3200); },
+    show(ic, t, d, btn, act) { this.stack = []; this.msg = { ic, t, d, btn: btn || '', act: act || null }; this.view = 'msg'; },
+    async call(body) { try { return await api(body); } catch (e) { return { ok: false, error: 'net' }; } },
+    fail(d) {
+      if (d && d.ok && d.desk !== 1) return this.show('🛠', 'หน้านี้ยังไม่พร้อม', 'กำลังเปิดใช้งานในบอท ลองใหม่ภายหลังนะคะ');
+      if (d && d.error === 'forbidden') return this.show('🔒', 'สำหรับเจ้าหน้าที่บุคลากร', 'หน้านี้เปิดได้เฉพาะผู้ที่ได้รับสิทธิ์');
+      if (d && d.error === 'not_friend') return this.show('🔒', 'ใช้ได้เฉพาะเพื่อนของ N3 Connect', 'เพิ่มเพื่อน LINE "N3 Connect" แล้วเปิดหน้านี้ใหม่อีกครั้ง');
+      if (d && (d.error === 'bad_token' || d.error === 'no_token')) return this.show('🔒', 'การเข้าสู่ระบบหมดอายุ', 'กดลองใหม่เพื่อเข้าสู่ระบบอีกครั้ง', 'ลองใหม่', () => { liff.logout(); location.reload(); });
+      this.show('⚠️', 'ระบบไม่พร้อมใช้งานชั่วคราว', 'ลองใหม่อีกครั้งในอีกสักครู่', 'ลองใหม่', () => location.reload());
+    },
+    async boot() {
+      try {
+        await liff.init({ liffId: LIFF_ID });
+        if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+        TOKEN = liff.getIDToken(); if (!TOKEN) return this.show('🔒', 'เข้าสู่ระบบไม่สำเร็จ', 'ปิดหน้านี้แล้วเปิดใหม่จากแชต N3 Connect');
+      } catch (e) { return this.show('⚠️', 'เปิดหน้านี้ไม่สำเร็จ', 'เปิดจากแอป LINE ในมือถือ แล้วลองใหม่อีกครั้ง', 'ลองใหม่', () => location.reload()); }
+      const d = await this.call({ sub: 'home' }); if (!d.ok || d.desk !== 1) return this.fail(d);
+      this.vacant = d.vacant;
+      let s = null; if (/[?&]b=1/.test(location.search)) try { s = JSON.parse(sessionStorage.getItem('hrdesk') || 'null'); } catch (e) {}   // กลับจากแฟ้ม → หน้าเดิม (เก็บแค่ชื่อหน้า/หน่วย/ปี)
+      if (s && s.here && s.here.v !== 'home') { this.stack = s.stack || []; this.load(s.here); } else this.home();
+    },
+    home() { this.stack = []; this.here = { v: 'home', a: {} }; this.view = 'home'; window.scrollTo(0, 0); },
+    go(v, a) { if (!(v === 'retire' && this.here.v === 'retire')) this.stack.push(this.here); this.load({ v, a: a || {} }); },
+    back() { const p = this.stack.pop(); if (!p || p.v === 'home') this.home(); else this.load(p); },
+    async load(h) {
+      const n = ++this._n; this.view = 'load'; this.here = h; this.only = true;
+      const d = await this.call(Object.assign({ sub: h.v }, h.a)); if (n !== this._n) return;
+      if (!d.ok || d.desk !== 1) return this.fail(d);
+      if (h.v === 'order') this.only = d.items.some(x => x.n3);
+      this.d = d; this.view = h.v; window.scrollTo(0, 0);
+    },
+    ordRows() { return this.d.items.filter(x => !this.only || x.n3); },
+    keep() { try { sessionStorage.setItem('hrdesk', JSON.stringify({ here: this.here, stack: this.stack })); } catch (e) {} },
+    photo(tab, t) { this.keep(); location.href = './photo.html?m=review&tab=' + tab + '&from=hr' + (t ? '&t=' + t : ''); },   // t = โทเคนสุ่ม 10 นาที · ห้ามใส่รหัสใน URL
+    async open(n, u) {
+      if (this.busy) return; this.busy = true; const d = await this.call({ sub: 'open', n, u }); this.busy = false;
+      if (d.ok && d.t) return this.photo('find', d.t);
+      if (d.error === 'no_person') return this.say('คนนี้ไม่มีในสมุดโทร จึงเปิดแฟ้มไม่ได้');
+      this.fail(d);
+    },
+    busy: false,
+  };
+}
+</script>
+</body>
+</html>
