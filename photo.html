@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>รูปพนักงาน · N3 Connect</title>
 <!-- I-46 รูปพนักงาน (งานบุคลากร · แชต ERP) · ไม่มีข้อมูลรายชื่อในไฟล์นี้ — ทุกอย่างมาจากบอทหลังตรวจ ID token + สิทธิ์ฝั่งเซิร์ฟเวอร์
-     ถ่ายจากกล้องสดเท่านั้น (สำรอง input capture=user) · ต้องยินยอม PDPA + อนุญาตตำแหน่งก่อน · เวลาบนรูป = เวลาเซิร์ฟเวอร์
+     ถ่ายจากกล้องสดเท่านั้น ไม่มีช่องเลือกไฟล์ (เปิดใน LINE ไม่ได้ → เปิดใน Chrome/Safari → บุคลากรถ่ายแทน) · ต้องยินยอม PDPA + อนุญาตตำแหน่งก่อน · เวลาบนรูป = เวลาเซิร์ฟเวอร์
      แสดงผลด้วย x-text เท่านั้น (ห้าม innerHTML / x-html) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://script.google.com">
@@ -100,7 +100,7 @@
         <div class="card">
           <h2>ถ่ายรูปยังไงให้ผ่าน</h2>
           <div class="tips" style="justify-content:flex-start"><span>หน้าตรง</span><span>พื้นหลังเรียบ</span><span>ไม่สวมหมวก/แว่นดำ</span><span>แสงพอ</span><span>อยู่คนเดียวในรูป</span></div>
-          <div class="mut" style="margin-top:10px">ถ่ายจากกล้องหน้าในหน้านี้เท่านั้น (เลือกรูปจากคลังภาพไม่ได้) · ระบบใส่ชื่อ วันเวลา และตำแหน่งที่ถ่ายลงบนรูปให้เอง</div>
+          <div class="mut" style="margin-top:10px">ถ่ายจากกล้องหน้าในหน้านี้เท่านั้น (เลือกรูปจากเครื่องไม่ได้) · ระบบใส่ชื่อ วันเวลา และตำแหน่งที่ถ่ายลงบนรูปให้เอง</div>
           <button class="btn" @click="goShoot()" :disabled="left <= 0" x-text="status ? '📷 ถ่ายรูปใหม่' : '📷 เริ่มถ่ายรูป'"></button>
           <div class="mut" style="margin-top:6px;text-align:center" x-show="left <= 0">วันนี้ส่งครบ 5 ครั้งแล้ว ลองใหม่พรุ่งนี้นะคะ</div>
         </div>
@@ -117,7 +117,7 @@
           <template x-for="c in consent" :key="c[0]"><li><b x-text="c[0] + ': '"></b><span x-text="c[1]"></span></li></template>
         </ol>
         <label class="tick"><input type="checkbox" x-model="agree"><span>ฉันอ่านและเข้าใจแล้ว ยินยอมให้เก็บและใช้ข้อมูลตามรายละเอียดข้างต้น</span></label>
-        <button class="btn" :disabled="!agree || busy" @click="doConsent()">ยินยอมและเปิดกล้อง</button>
+        <button class="btn" :disabled="!agree || busy" @click="doConsent()">ยินยอมและไปถ่ายรูป</button>
         <button class="btn ghost" @click="toHome()">ยังไม่ยินยอม</button>
       </div>
     </template>
@@ -147,17 +147,43 @@
 
     <!-- กล้อง -->
     <div x-show="view === 'cam'">
-      <div class="cam" x-show="live"><video x-ref="video" playsinline muted autoplay></video><div class="oval"></div></div>
+      <div class="cam" x-show="live"><video id="camv" playsinline muted autoplay></video><div class="oval"></div></div>
       <div class="tips"><span>หน้าตรงในกรอบวงรี</span><span>พื้นหลังเรียบ</span><span>ไม่สวมหมวก/แว่นดำ</span><span>แสงพอ</span></div>
       <div class="mut" style="text-align:center;margin-top:8px" x-text="who ? (proxy ? 'ถ่ายแทน: ' : '') + who.name + ' ' + who.surname + ' · 📍 ใกล้ ' + (near.unit || '-') : ''"></div>
       <button class="shutter" x-show="live" @click="shoot()" aria-label="ถ่าย">📸</button>
-      <div class="card" x-show="!live" style="margin-top:12px">
-        <h2>เปิดกล้องในหน้านี้ไม่ได้</h2>
-        <div class="mut">กดปุ่มด้านล่างเพื่อถ่ายด้วยกล้องหน้าของมือถือแทน (ถ่ายใหม่ตอนนี้เท่านั้น)</div>
-        <label class="btn" style="cursor:pointer">📷 ถ่ายด้วยกล้องมือถือ<input type="file" accept="image/*" capture="user" style="display:none" @change="fromFile($event)"></label>
-      </div>
       <button class="btn ghost" @click="cancelShoot()">ยกเลิก</button>
     </div>
+
+    <!-- พร้อมถ่าย: แตะเพื่อเปิดกล้อง (มือถือให้สิทธิ์กล้องหลังแตะปุ่มเท่านั้น) -->
+    <template x-if="view === 'ready'">
+      <div class="card" style="text-align:center">
+        <h2>พร้อมถ่ายแล้ว</h2>
+        <div class="mut">ถ้ามือถือถามสิทธิ์กล้องและตำแหน่ง กด "อนุญาต" นะคะ</div>
+        <button class="btn" @click="startCam()">📷 เปิดกล้อง</button>
+        <button class="btn ghost" @click="toHome()">ยกเลิก</button>
+      </div>
+    </template>
+
+    <!-- เปิดกล้องไม่ได้ -->
+    <template x-if="view === 'nocam'">
+      <div class="card">
+        <h2>📷 เปิดกล้องไม่ได้</h2>
+        <div class="mut" x-text="camHelp"></div>
+        <ol class="terms" style="margin-top:10px" x-show="camDenied && inLine">
+          <li><b>Android:</b> การตั้งค่า → แอป → LINE → สิทธิ์ → กล้อง → "อนุญาตขณะใช้แอป"</li>
+          <li><b>iPhone:</b> การตั้งค่า → แอป → LINE → เปิด "กล้อง"</li>
+        </ol>
+        <ol class="terms" style="margin-top:10px" x-show="camDenied && !inLine">
+          <li><b>Chrome:</b> แตะไอคอนหน้าที่อยู่เว็บ → สิทธิ์ → กล้อง → อนุญาต</li>
+          <li><b>Safari:</b> การตั้งค่า → แอป → Safari → กล้อง → อนุญาต</li>
+        </ol>
+        <button class="btn" @click="startCam()">ลองเปิดกล้องอีกครั้ง</button>
+        <button class="btn" x-show="inLine" @click="openOut()">🌐 เปิดถ่ายใน Chrome/Safari</button>
+        <div class="mut" style="margin-top:12px" x-text="proxy || proxyT ? 'ยังไม่ได้อีก ลองใช้มือถือเครื่องอื่นถ่ายแทนนะคะ' : 'ยังไม่ได้อีก ติดต่อแผนกบุคลากรให้ถ่ายแทนได้เลยค่ะ'"></div>
+        <button class="btn ghost" @click="toHome()">กลับ</button>
+        <div class="mut" style="margin-top:10px;font-size:11px;word-break:break-word" x-text="'รหัสปัญหา (แคปส่งแอดมินได้): ' + camErr"></div>
+      </div>
+    </template>
 
     <!-- ตรวจรูปก่อนส่ง -->
     <template x-if="view === 'preview'">
@@ -180,7 +206,7 @@
           <li><b>iPhone:</b> การตั้งค่า → ความเป็นส่วนตัวและความปลอดภัย → บริการหาตำแหน่ง → เปิด และ LINE = "ขณะใช้งานแอป"</li>
           <li><b>Android:</b> การตั้งค่า → แอป → LINE → สิทธิ์ → ตำแหน่ง → "อนุญาตขณะใช้แอป" และเปิด GPS</li>
         </ol>
-        <button class="btn" @click="goShoot(proxyT)">ลองอีกครั้ง</button>
+        <button class="btn" @click="startCam()">ลองอีกครั้ง</button>
         <button class="btn ghost" @click="toHome()">กลับ</button>
       </div>
     </template>
@@ -290,7 +316,7 @@
   </div>
 
   <div class="toast" x-show="toast" x-text="toast"></div>
-  <canvas x-ref="cv" style="display:none"></canvas>
+  <canvas id="camc" style="display:none"></canvas>
 </div>
 
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script>
@@ -329,6 +355,24 @@ function getPos() {
     navigator.geolocation.getCurrentPosition(p => ok(p.coords), e => no(e), { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
   });
 }
+function gum(video) {   // ขอกล้อง · บางเครื่องค้างไม่ตอบ → ตัดที่ 30 วิ (กล้องที่มาทีหลังปิดทิ้ง)
+  return new Promise((ok, no) => {
+    let late = false;
+    const tm = setTimeout(() => { late = true; no(Object.assign(new Error('no answer in 30s'), { name: 'Timeout' })); }, 30000);
+    navigator.mediaDevices.getUserMedia({ video, audio: false }).then(
+      s => { clearTimeout(tm); if (late) s.getTracks().forEach(t => t.stop()); else ok(s); },
+      e => { clearTimeout(tm); if (!late) no(e); });
+  });
+}
+async function openCamera() {   // กล้องหน้า · ไม่บังคับความละเอียด
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw Object.assign(new Error('getUserMedia not available'), { name: 'NotSupported' });
+  try { return await gum({ facingMode: 'user' }); }
+  catch (e) {
+    if (['OverconstrainedError', 'NotFoundError'].indexOf(e.name) >= 0) return gum(true);   // เครื่องไม่ระบุกล้องหน้า
+    if (['NotReadableError', 'AbortError'].indexOf(e.name) >= 0) { await new Promise(r => setTimeout(r, 600)); return gum({ facingMode: 'user' }); }   // กล้องยังไม่ว่าง
+    throw e;
+  }
+}
 function fitText(ctx, s, max) {   // ตัดท้ายด้วย … ถ้ายาวเกินแถบ
   s = String(s || ''); if (ctx.measureText(s).width <= max) return s;
   while (s.length > 1 && ctx.measureText(s + '…').width > max) s = s.slice(0, -1);
@@ -342,7 +386,8 @@ function hrPhoto() {
     msg: { ic: '', t: '', d: '', btn: '', href: '', act: null },
     me: {}, status: null, left: 5, consented: false, ver: '', consent: [], reasons: [], agree: false,
     who: null, proxy: false, proxyT: '', near: {}, coords: null, srvAt: 0, t0: 0, live: false,
-    shotAt: 0, via: 'live', img: '', img2: '', thumb: '', prevUrl: '',
+    sig: '', inLine: false, camErr: '', camHelp: '', camDenied: false,
+    shotAt: 0, img: '', img2: '', thumb: '', prevUrl: '',
     tab: 'pending', cnt: {}, items: [], page: 1, pages: 1, full: null, redo: null, reason: '',
     q: '', found: [], pick: null, proxyOk: false, wds: [], units: [], miss: [], missUnit: '',
 
@@ -366,7 +411,7 @@ function hrPhoto() {
       try {
         await liff.init({ liffId: LIFF_ID });
         if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
-        TOKEN = liff.getIDToken();
+        TOKEN = liff.getIDToken(); this.inLine = liff.isInClient();
         if (!TOKEN) return this.show('🔒', 'เข้าสู่ระบบไม่สำเร็จ', 'ปิดหน้านี้แล้วเปิดใหม่จากแชต N3 Connect');
       } catch (e) { return this.show('⚠️', 'เปิดหน้านี้ไม่สำเร็จ', 'เปิดจากแอป LINE ในมือถือ แล้วลองใหม่อีกครั้ง', 'ลองใหม่', () => location.reload()); }
       this.loadMe();
@@ -393,44 +438,54 @@ function hrPhoto() {
       if (!this.agree) return;
       this.busy = true; const d = await this.call({ sub: 'consent', agree: true, ver: this.ver }); this.busy = false;
       if (!d.ok) return this.fail(d);
-      this.consented = true; this.startCam();
+      this.consented = true; this.view = 'ready';   // ให้แตะเปิดกล้องอีกครั้ง (รอเซิร์ฟเวอร์แล้วสิทธิ์จากการแตะหมดอายุ)
     },
 
     // ---------- กล้อง ----------
-    async startCam() {
-      this.view = 'load'; this.busyMsg = 'ขอตำแหน่งที่ถ่าย…';
-      let c; try { c = await getPos(); } catch (e) { this.view = 'loc'; return; }
+    async startCam() {   // เรียกจากปุ่มที่ผู้ใช้แตะเท่านั้น · ขอกล้องเป็นอย่างแรก ก่อนรอตำแหน่ง/เซิร์ฟเวอร์
+      this.stopCam(); this.live = false; this.view = 'load'; this.busyMsg = 'เปิดกล้อง… ถ้ามีคำถามให้กด "อนุญาต"';
+      try { STREAM = await openCamera(); } catch (e) { return this.camFail(e); }
+      this.busyMsg = 'ขอตำแหน่งที่ถ่าย…';
+      let c; try { c = await getPos(); } catch (e) { this.stopCam(); this.view = 'loc'; return; }
       this.coords = { lat: c.latitude, lon: c.longitude, acc: c.accuracy };
-      this.busyMsg = 'เตรียมกล้อง…';
+      this.busyMsg = 'เตรียมถ่าย…';
       const d = await this.call({ sub: 'start', lat: c.latitude, lon: c.longitude, acc: c.accuracy, t: this.proxyT || undefined });
-      if (!d.ok) { if (this.fail(d) === 'toast') this.toHome(); return; }
-      Object.assign(this, { who: d.who, near: d.near || {}, proxy: !!d.proxy, srvAt: d.now, t0: performance.now() });
-      this.view = 'cam'; this.live = false;
-      try {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no_gum');
-        STREAM = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
-        const v = this.$refs.video; v.srcObject = STREAM; await v.play(); this.live = true;
-      } catch (e) { this.stopCam(); this.live = false; }   // สำรอง: input capture=user
+      if (!d.ok) { this.stopCam(); if (this.fail(d) === 'toast') this.toHome(); return; }
+      Object.assign(this, { who: d.who, near: d.near || {}, proxy: !!d.proxy, srvAt: d.now, sig: d.sig || '', t0: performance.now() });
+      this.view = 'cam'; this.live = true;   // ให้ <video> แสดงก่อน แล้วค่อยต่อภาพ (iPhone ไม่เล่นวิดีโอที่ซ่อนอยู่)
+      await new Promise(r => setTimeout(r, 50));
+      const v = document.getElementById('camv'); let pe = null;   // ห้ามใช้ $refs: ปุ่มที่กดอยู่ใน x-if ถูกถอดไปแล้ว → $refs ว่าง (ต้นเหตุกล้องไม่ขึ้น 17/12)
+      v.muted = true; v.srcObject = STREAM;
+      v.play().catch(e => { pe = e; });
+      for (let i = 0; i < 80 && !v.videoWidth; i++) await new Promise(r => setTimeout(r, 100));
+      if (!v.videoWidth && this.view === 'cam') this.camFail(pe || Object.assign(new Error('no video frame'), { name: 'NoFrame' }));
+    },
+    camFail(e) {
+      this.stopCam(); this.live = false;
+      const n = (e && e.name) || 'Error';
+      this.camDenied = n === 'NotAllowedError' || n === 'SecurityError' || n === 'PermissionDeniedError';
+      this.camHelp = this.camDenied ? 'ยังไม่ได้อนุญาตให้' + (this.inLine ? ' LINE ' : 'เบราว์เซอร์') + 'ใช้กล้อง เปิดสิทธิ์ตามนี้ แล้วลองใหม่นะคะ'
+        : n === 'NotReadableError' || n === 'AbortError' ? 'มีแอปอื่นใช้กล้องอยู่ ปิดแอปนั้นแล้วลองใหม่นะคะ'
+        : this.inLine ? 'LINE ในเครื่องนี้เปิดกล้องไม่ได้ ลองเปิดถ่ายใน Chrome/Safari นะคะ' : 'เบราว์เซอร์นี้เปิดกล้องไม่ได้ ลองใช้ Chrome หรือ Safari นะคะ';
+      const ua = navigator.userAgent, os = (/Android [\d.]+/.exec(ua) || /OS [\d_]+ like Mac/.exec(ua) || [''])[0], ln = (/Line\/[\d.]+/i.exec(ua) || [''])[0];
+      this.camErr = [n, String((e && e.message) || '').slice(0, 120), os, ln].filter(Boolean).join(' · ');
+      this.view = 'nocam';
+    },
+    openOut() {   // เปิดหน้าเดียวกันในเบราว์เซอร์จริง (ใช้ที่อยู่เว็บตรง — ลิงก์ liff.line.me จะเด้งกลับเข้า LINE)
+      try { liff.openWindow({ url: location.origin + location.pathname + (this.review ? '?m=review' : ''), external: true }); }
+      catch (e) { this.say('เปิดเบราว์เซอร์ไม่ได้ ติดต่อแผนกบุคลากรให้ถ่ายแทนนะคะ'); }
     },
     stopCam() { if (STREAM) { STREAM.getTracks().forEach(t => t.stop()); STREAM = null; } },
     cancelShoot() { this.toHome(); },
     srvNow() { return this.srvAt + Math.round(performance.now() - this.t0); },
     shoot() {
-      const v = this.$refs.video, vw = v.videoWidth, vh = v.videoHeight; if (!vw || !vh) return this.say('กล้องยังไม่พร้อม ลองอีกครั้งนะคะ');
-      this.compose(v, vw, vh, 'live');
+      const v = document.getElementById('camv'), vw = v.videoWidth, vh = v.videoHeight; if (!vw || !vh) return this.say('กล้องยังไม่พร้อม ลองอีกครั้งนะคะ');
+      this.compose(v, vw, vh);
     },
-    fromFile(ev) {
-      const f = ev.target.files && ev.target.files[0]; ev.target.value = ''; if (!f) return;
-      if (f.lastModified && Math.abs(Date.now() - f.lastModified) > 5 * 60 * 1000) return this.say('ใช้ได้เฉพาะรูปที่ถ่ายตอนนี้ ถ่ายใหม่อีกครั้งนะคะ');
-      const url = URL.createObjectURL(f), im = new Image();
-      im.onload = () => { URL.revokeObjectURL(url); this.compose(im, im.naturalWidth, im.naturalHeight, 'capture'); };
-      im.onerror = () => { URL.revokeObjectURL(url); this.say('เปิดรูปไม่ได้ ถ่ายใหม่อีกครั้งนะคะ'); };
-      im.src = url;
-    },
-    async compose(src, sw, sh, via) {
-      this.shotAt = this.srvNow(); this.via = via;
+    async compose(src, sw, sh) {
+      this.shotAt = this.srvNow();
       const r = W / H; let cw = sw, ch = sw / r; if (ch > sh) { ch = sh; cw = sh * r; }   // ตัดกลางภาพเป็น 3:4
-      const sx = (sw - cw) / 2, sy = (sh - ch) / 2, cv = this.$refs.cv, x = cv.getContext('2d');
+      const sx = (sw - cw) / 2, sy = (sh - ch) / 2, cv = document.getElementById('camc'), x = cv.getContext('2d');
       cv.width = W; cv.height = H; x.drawImage(src, sx, sy, cw, ch, 0, 0, W, H);
       this.img = cv.toDataURL('image/jpeg', 0.85);
       const t = document.createElement('canvas'); t.width = TW; t.height = TH; t.getContext('2d').drawImage(cv, 0, 0, TW, TH);
@@ -456,11 +511,11 @@ function hrPhoto() {
     retake() { this.img = this.img2 = this.thumb = this.prevUrl = ''; this.startCam(); },
     async send() {
       this.busy = true;
-      const d = await this.call({ sub: 'upload', t: this.proxyT || undefined, proxyOk: this.proxyT ? this.proxyOk === true : undefined, shotAt: this.shotAt, via: this.via,
+      const d = await this.call({ sub: 'upload', t: this.proxyT || undefined, proxyOk: this.proxyT ? this.proxyOk === true : undefined, shotAt: this.shotAt, via: 'live', sig: this.sig,
         img: this.img.split(',')[1], img2: this.img2.split(',')[1], thumb: this.thumb.split(',')[1] });
       this.busy = false;
       if (!d.ok) {
-        if (d.error === 'stale' || d.error === 'restart' || d.error === 'bad_image') { this.say(TOAST[d.error]); return this.startCam(); }
+        if (d.error === 'stale' || d.error === 'restart' || d.error === 'bad_image') { this.say(TOAST[d.error]); this.view = 'ready'; return; }
         return this.fail(d);
       }
       this.img = this.img2 = this.thumb = this.prevUrl = '';
