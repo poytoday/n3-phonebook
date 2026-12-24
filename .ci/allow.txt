@@ -6,10 +6,6 @@
 index.html:H2:static.line-scdn.net   # LIFF SDK edge/2 · LINE ไม่ออกเวอร์ชันล็อก/SRI · ผู้ใช้อนุมัติ (ทาง A) · 30/11/69
 wx.html:H2:static.line-scdn.net   # LIFF SDK edge/2 · เหตุผลเดียวกัน · 30/11/69
 news.html:H2:static.line-scdn.net   # LIFF SDK edge/2 · เหตุผลเดียวกัน (หน้าใหม่ I-35) · 30/11/69
-index.html:H1:$('main').innerHTML   # ชั่วคราว: โค้ดเดิมก่อน F2 ผ่าน esc() · ผู้ใช้ยังไม่ตัดสินยกเว้น/แก้ · ทบทวนภายใน 31/12/69 · 01/12/69
-index.html:H1:$('grp').innerHTML    # ชั่วคราว · เหตุผลเดียวกัน · ทบทวนภายใน 31/12/69
-index.html:H1:$('zones').innerHTML  # ชั่วคราว · เหตุผลเดียวกัน · ทบทวนภายใน 31/12/69
-index.html:H1:$('chips').innerHTML  # ชั่วคราว · เหตุผลเดียวกัน · ทบทวนภายใน 31/12/69
 photo.html:H2:static.line-scdn.net   # LIFF SDK edge/2 · เหตุผลเดียวกัน (หน้าใหม่ I-46 รูปพนักงาน) · ผู้ใช้อนุมัติ 17/12/69
 me.html:H2:static.line-scdn.net   # LIFF SDK edge/2 · เหตุผลเดียวกัน (หน้าใหม่ I-47 ของฉัน) · ผู้ใช้อนุมัติ 22/12/69
 hr.html:H2:static.line-scdn.net   # LIFF SDK edge/2 · เหตุผลเดียวกัน (หน้าใหม่ I-51 งานบุคลากร) · ผู้ใช้อนุมัติ 22/12/69
