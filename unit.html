@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>หน่วยงาน · N3 Connect</title>
+<!-- I-54 หน้าหน่วยงาน (ปุ่มริชเมนู กฟจ./กฟส. · แชตสมุดโทร) · LIFF สมุดโทร + /unit.html · ลิงก์ลึก ?u=<ชื่อหน่วย>
+     ไม่มีข้อมูลรายชื่อในไฟล์นี้ — มาจากบอท (op:'units' / op:'unit') หลังตรวจ ID token เท่านั้น · ฟิลด์คนเท่ากับหน้าสมุดโทร
+     แสดงผลด้วย x-text เท่านั้น · ลิงก์ภายนอก https:// ผ่าน liff.openWindow · การ์ดแชร์ไม่มีเบอร์ · ไม่เก็บรายชื่อในเครื่อง -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.17.5/cdn.min.js" integrity="sha512-6KnFhHgmSX+kDsTz55gSTvN6Q7LnjIregXoc1Tz/wvv2TLjJQ41zneZbAiHogivc0Q71Tv1OLxK9GDRjZQyscQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<style>
+  :root { --p:#5C1668; --p2:#7A288A; --g:#F4B41A; --ink:#2B0A33; --mut:#75677a; --bg:#F6F1F8; --line:#eadff0; --soft:#F3EAF6; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [x-cloak] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Prompt', system-ui, sans-serif; font-size: 15px; }
+  button, input { font: inherit; color: inherit; } button { cursor: pointer; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--p); color: #fff; padding: 12px 14px 10px; box-shadow: 0 2px 8px rgba(60,10,70,.25); }
+  .in { max-width: 860px; margin: 0 auto; }
+  .hrow { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+  h1 { margin: 0; font-size: 18px; font-weight: 600; flex: 1; min-width: 0; line-height: 1.35; } h1 small { display: block; font-size: 12px; font-weight: 400; color: #f2dff6; }
+  .back { border: 0; background: rgba(255,255,255,.16); color: #fff; border-radius: 10px; height: 40px; padding: 0 13px; }
+  .q { width: 100%; border: 0; border-radius: 12px; padding: 11px 14px; font-size: 16px; color: var(--ink); background: #fff; margin-top: 8px; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; } .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: 0 0 auto; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff; border-radius: 999px; padding: 6px 13px; font-size: 13px; }
+  .chip.on { background: var(--g); border-color: var(--g); color: var(--ink); font-weight: 600; }
+  main { padding: 12px 12px 40px; max-width: 884px; margin: 0 auto; }
+  h2 { margin: 16px 2px 8px; font-size: 15px; color: var(--p); font-weight: 600; }
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 8px; }
+  .u { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .u.mine { border: 2px solid var(--g); }
+  .u > span:first-child { flex: 1; min-width: 0; } .u b { display: block; font-weight: 600; } .u i { font-style: normal; font-size: 21px; }
+  .mut { color: var(--mut); font-size: 13px; line-height: 1.5; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+  .mgr { display: flex; gap: 14px; align-items: center; } .mgr .nm { font-size: 18px; font-weight: 700; line-height: 1.35; }
+  .av { position: relative; flex: 0 0 46px; width: 46px; height: 46px; border-radius: 50%; background: var(--soft); color: var(--p); display: grid; place-items: center; font-weight: 700; overflow: hidden; }
+  .av.lg { flex-basis: 84px; width: 84px; height: 84px; font-size: 28px; border: 3px solid var(--g); } .av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pos { display: inline-block; background: var(--soft); color: var(--p); border-radius: 6px; padding: 1px 7px; font-size: 12px; font-weight: 600; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; width: 100%; border: 0; border-radius: 12px; padding: 10px 12px; font-weight: 600; background: var(--p); color: #fff; text-decoration: none; }
+  .btn.ghost { background: var(--soft); color: var(--p); } .acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin-top: 12px; }
+  .wx { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; } .wx > span:nth-child(2) { flex: 1; } .wx i { font-style: normal; font-size: 26px; }
+  .org { text-align: center; } .box { border: 1.5px solid var(--p); border-radius: 12px; padding: 8px 10px; background: #fff; font-size: 13px; line-height: 1.45; } .box b { display: block; font-weight: 600; }
+  .box.top { background: var(--p); color: #fff; display: inline-block; min-width: 200px; } .ln { width: 2px; height: 14px; background: var(--p); margin: 0 auto; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; } .row .box { border-color: var(--line); background: var(--bg); } .dep .box { border-color: var(--g); background: #FFF9E8; }
+  details { background: #fff; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 8px; padding: 0 12px; }
+  summary { list-style: none; display: flex; justify-content: space-between; gap: 8px; padding: 13px 0; font-weight: 600; color: var(--p); cursor: pointer; } summary::-webkit-details-marker { display: none; }
+  summary span:last-child { font-weight: 400; font-size: 13px; color: var(--mut); white-space: nowrap; } summary span:last-child::after { content: ' ▾'; } details[open] summary span:last-child::after { content: ' ▴'; }
+  .p { display: flex; align-items: center; gap: 11px; padding: 10px 0; border-top: 1px solid var(--line); } .p > div { flex: 1; min-width: 0; } .p .nm { font-weight: 600; line-height: 1.4; }
+  .call { flex: 0 0 44px; height: 44px; border-radius: 50%; background: var(--p); color: #fff; display: grid; place-items: center; text-decoration: none; font-size: 18px; }
+  .state { text-align: center; padding: 44px 16px; } .state .ic { font-size: 44px; } .state b { display: block; margin: 8px 0 4px; font-size: 17px; } .state .btn { max-width: 300px; margin: 14px auto 0; }
+  .sk { height: 66px; border-radius: 14px; margin-bottom: 8px; background: linear-gradient(90deg, #efe6f2 25%, #f8f3fa 50%, #efe6f2 75%); background-size: 200% 100%; animation: sh 1.2s infinite; } @keyframes sh { to { background-position: -200% 0; } }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 14px; z-index: 9; }
+</style>
+</head>
+<body>
+<div x-data="unitPage()" x-init="boot()" x-cloak>
+  <header><div class="in">
+    <div class="hrow">
+      <button type="button" class="back" x-show="u" @click="back()" aria-label="กลับไปรายการหน่วย">‹ หน่วยงาน</button>
+      <h1><span x-text="u || '🏢 หน่วยงาน กฟน.3'"></span><small x-text="sub"></small></h1>
+    </div>
+    <div x-show="!u && view === 'ok'">
+      <input class="q" type="search" x-model="q" placeholder="ค้นชื่อหน่วย หรือตัวย่อ เช่น ตาคลี · ชบด" aria-label="ค้นหน่วยงาน" autocomplete="off">
+      <div class="chips"><template x-for="c in chips" :key="c.k"><button type="button" class="chip" :class="{ on: g === c.k }" @click="g = c.k" x-text="c.t"></button></template></div>
+    </div>
+  </div></header>
+
+  <main>
+    <div x-show="view === 'load'"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+
+    <div class="state" x-show="view === 'msg'"><div class="ic" x-text="msg.ic"></div><b x-text="msg.t"></b><div class="mut" x-text="msg.d"></div>
+      <button type="button" class="btn" x-show="msg.btn" @click="msg.act && msg.act()" x-text="msg.btn"></button></div>
+
+    <!-- รายการหน่วย -->
+    <template x-if="view === 'ok' && !u">
+      <div>
+        <template x-if="home"><div><h2>🏠 หน่วยของฉัน</h2>
+          <button type="button" class="u mine" @click="go(home.u)"><span><b x-text="home.u"></b><span class="mut" x-text="line(home)"></span></span><i x-text="icon(home)"></i></button></div></template>
+        <template x-for="s in shown" :key="s.k">
+          <div><h2 x-text="s.t + ' · ' + s.l.length + ' หน่วย'"></h2>
+            <div class="list"><template x-for="x in s.l" :key="x.u">
+              <button type="button" class="u" @click="go(x.u)"><span><b x-text="x.u"></b><span class="mut" x-text="line(x)"></span></span><i x-text="icon(x)"></i></button>
+            </template></div></div>
+        </template>
+        <div class="state" x-show="!shown.length"><div class="ic">🔎</div><b>ไม่พบหน่วยนี้</b><div class="mut">ลองพิมพ์ชื่ออำเภอ หรือตัวย่อหน่วย</div></div>
+      </div>
+    </template>
+
+    <!-- หน่วยเดียว -->
+    <template x-if="view === 'ok' && u && d">
+      <div>
+        <div class="card">
+          <template x-if="mgr"><div>
+            <div class="mgr"><span class="av lg"><span x-text="ini(mgr)"></span><template x-if="img(mgr, 240)"><img :src="img(mgr, 240)" alt="" @error="bad[mgr.id] = 1"></template></span>
+              <div><div class="nm" x-text="full(mgr)"></div><span class="pos" x-text="mgr.pos"></span><div class="mut" x-show="d.st" x-text="d.st"></div><div class="mut" x-show="mgr.mobile" x-text="'📱 ' + mgr.mobile"></div></div></div>
+          </div></template>
+          <template x-if="!mgr && d.m"><div><div class="mut">หัวหน้าหน่วย</div><b x-text="d.m"></b></div></template>
+          <template x-if="!mgr && !d.m"><div class="mut">ยังไม่มีข้อมูลผู้จัดการ</div></template>
+          <div class="acts">
+            <a class="btn" x-show="mgr && tel(mgr)" :href="mgr ? tel(mgr) : null">📞 โทร</a>
+            <button type="button" class="btn ghost" x-show="d.lat" @click="nav()">🗺 นำทาง</button>
+            <button type="button" class="btn ghost" x-show="canShare" @click="share()">📤 แชร์</button>
+          </div>
+        </div>
+        <button type="button" class="card wx" x-show="d.lv != null" @click="openUrl(WXMAP)"><i x-text="icon(d)"></i><span><b x-text="'อากาศตอนนี้: ' + LV[d.lv || 0]"></b><span class="mut" style="display:block" x-text="d.lv && d.win ? 'ช่วง ' + d.win : 'แตะเพื่อเปิดแผนที่อากาศ'"></span></span><span class="mut">›</span></button>
+
+        <template x-if="secs.length || deps.length">
+          <div><h2>🗂 ผังหน่วยงาน</h2>
+            <div class="card org">
+              <template x-if="mgr"><div><div class="box top"><b x-text="full(mgr)"></b><span x-text="mgr.pos"></span></div><div class="ln"></div></div></template>
+              <template x-if="deps.length"><div><div class="row dep"><template x-for="p in deps" :key="p.id"><div class="box"><b x-text="full(p)"></b><span x-text="p.pos"></span></div></template></div><div class="ln" x-show="secs.length"></div></div></template>
+              <div class="row"><template x-for="s in secs" :key="s.k"><div class="box"><b x-text="s.k"></b><div x-show="s.hp" x-text="s.hp"></div><span class="mut" x-text="s.n + ' คน'"></span></div></template></div>
+              <button type="button" class="btn ghost" style="margin-top:12px" x-show="org" @click="openUrl(org)">🖼 เปิดรูปผังผู้บริหาร</button>
+            </div></div>
+        </template>
+
+        <h2 x-text="'👥 รายชื่อ ' + (d.nt || d.n + ' คน')"></h2>
+        <template x-for="(s, i) in d.groups" :key="s.sec + i">
+          <details :open="d.groups.length < 4 || s.mine === 1 || i === 0"><summary><span x-text="(s.sec || 'รายชื่อ') + (s.mine === 1 && d.groups.length > 1 && home && home.u === u ? ' (แผนกของฉัน)' : '')"></span><span x-text="s.people.length + ' คน'"></span></summary>
+            <template x-for="p in s.people" :key="p.id">
+              <div class="p"><span class="av"><span x-text="ini(p)"></span><template x-if="img(p, 120)"><img loading="lazy" :src="img(p, 120)" alt="" @error="bad[p.id] = 1"></template></span>
+                <div><div class="nm" x-text="full(p) + (p.nickname ? ' (' + p.nickname + ')' : '')"></div><span class="pos" x-text="p.pos"></span> <span class="mut" x-text="[p.mobile, p.ext ? '☎\u00a0' + p.ext : ''].filter(Boolean).join(' · ')"></span></div>
+                <template x-if="tel(p)"><a class="call" :href="tel(p)" :aria-label="'โทรหา ' + full(p)">📞</a></template></div>
+            </template></details>
+        </template>
+      </div>
+    </template>
+  </main>
+  <div class="toast" x-show="note" x-text="note"></div>
+</div>
+
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script>
+<script>
+'use strict';
+// ค่าเหล่านี้ไม่ใช่ความลับ (LIFF ID / URL บอท) — ไม่มี ID token ที่ผ่านการตรวจ บอทไม่ตอบข้อมูลใดๆ
+const LIFF_ID = '2013339041-L362zC3p';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzRRsudr5IUzUZR3942N00S2v_n3wlTqi0zXl_LnZrbC9_YmcOr9s0Db_XTfaCJ5kfO/exec';
+const WXMAP = 'https://liff.line.me/2013339041-FtU7WauB';
+const LV = ['ปกติ', 'เฝ้าระวัง', 'เสี่ยง', 'เสี่ยงสูง'];
+const OFFICE = 'สำนักงานเขต';
+const HEAD = /^(ผชก|อฝ|อก|ผจก)/, DEP = /^(รฝ|รก|ชก|รจก|ชจก)/;
+const nm = s => String(s || '').toLowerCase().replace(/[\s.\-()]/g, '').replace(/^กฟ[สจ]/, '');
+let TOKEN = '';
+async function api(body) {
+  const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: 'liffPhonebook', idToken: TOKEN }, body)) });
+  return r.json();
+}
+function unitPage() {
+  return {
+    view: 'load', units: [], mine: '', q: '', g: '', u: '', d: null, seq: 0, bad: {}, note: '', canShare: false, msg: { ic: '', t: '', d: '', btn: '', act: null },
+    show(ic, t, d, btn, act) { this.msg = { ic, t, d, btn: btn || '', act: act || null }; this.view = 'msg'; },
+    fail(d, retry) {
+      const e = d && d.error;
+      if (e === 'not_friend') return this.show('🔒', 'ใช้ได้เฉพาะเพื่อนของ N3 Connect', 'เพิ่มเพื่อน LINE "N3 Connect" และรออนุมัติ แล้วเปิดหน้านี้ใหม่', '➕ เพิ่มเพื่อน N3 Connect', () => this.openUrl(d.oa));
+      if (e === 'bad_token' || e === 'no_token') return this.show('🔒', 'การเข้าสู่ระบบหมดอายุ', 'กดลองใหม่เพื่อเข้าสู่ระบบอีกครั้ง', 'ลองใหม่', () => { liff.logout(); location.reload(); });
+      if (e === 'slow_down') return this.show('⏳', 'เปิดบ่อยเกินไป', 'รอสักครู่แล้วลองใหม่นะคะ', 'ลองใหม่', retry);
+      if (e === 'bad_unit') return this.show('🔎', 'ไม่พบหน่วยนี้', 'หน่วยนี้อาจเปลี่ยนชื่อ หรือไม่ได้อยู่ใน กฟน.3', 'ดูหน่วยทั้งหมด', () => this.toList());
+      this.show('⚠️', 'ระบบไม่พร้อมใช้งานชั่วคราว', 'ลองใหม่อีกครั้งในอีกสักครู่', 'ลองใหม่', retry);
+    },
+    async boot() {
+      try {
+        await liff.init({ liffId: LIFF_ID });
+        if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+        TOKEN = liff.getIDToken();
+        if (!TOKEN) return this.show('🔒', 'เข้าสู่ระบบไม่สำเร็จ', 'ปิดหน้านี้แล้วเปิดใหม่จากเมนู N3 Connect');
+        try { this.canShare = !!liff.isApiAvailable('shareTargetPicker'); } catch (e) { this.canShare = false; }
+      } catch (e) { return this.show('⚠️', 'เปิดหน้านี้ไม่สำเร็จ', 'เปิดจากแอป LINE ในมือถือ แล้วลองใหม่อีกครั้ง', 'ลองใหม่', () => location.reload()); }
+      window.addEventListener('popstate', () => this.route());
+      this.route();
+    },
+    route() { const u = new URLSearchParams(location.search).get('u') || ''; if (u) this.loadUnit(u); else this.loadList(); },
+    async loadList() {
+      this.u = ''; this.d = null; const k = ++this.seq;
+      if (this.units.length) { this.view = 'ok'; return; }
+      this.view = 'load';
+      let d; try { d = await api({ op: 'units' }); } catch (e) { d = null; }
+      if (k !== this.seq) return;
+      if (!d || !d.ok || !Array.isArray(d.units)) return this.fail(d, () => this.loadList());
+      this.units = d.units; this.mine = d.mine || ''; this.view = 'ok';
+    },
+    async loadUnit(u) {
+      this.u = u; this.d = null; this.view = 'load'; const k = ++this.seq; window.scrollTo(0, 0);
+      let d; try { d = await api({ op: 'unit', u: u }); } catch (e) { d = null; }
+      if (k !== this.seq) return;
+      if (!d || !d.ok || !Array.isArray(d.groups)) return this.fail(d, () => this.loadUnit(u));
+      this.d = d; this.view = 'ok';
+    },
+    go(u) { history.pushState({ l: 1 }, '', location.pathname + '?u=' + encodeURIComponent(u)); this.loadUnit(u); },
+    toList() { history.replaceState(null, '', location.pathname); this.loadList(); },
+    back() { if (history.state && history.state.l) history.back(); else this.toList(); },   // เปิดจากลิงก์ลึก = ไม่มีหน้าก่อน
+
+    get sub() { if (!this.u) return 'แตะหน่วยเพื่อดูผู้จัดการ รายชื่อ และผัง'; const d = this.d; return d ? [d.t, d.g === this.u ? '' : d.g].filter(Boolean).join(' · ') : ''; },
+    get home() { return this.mine ? this.units.find(x => x.u === this.mine) || null : null; },
+    get groupsAll() { const o = []; this.units.forEach(x => { if (!o.includes(x.g)) o.push(x.g); }); return o.sort((a, b) => (a === OFFICE ? 1 : 0) - (b === OFFICE ? 1 : 0)); },
+    get chips() { return [{ k: '', t: 'ทั้งหมด' }].concat(this.groupsAll.map(g => ({ k: g, t: g.replace('กฟจ.', '') }))); },
+    get shown() {
+      const q = nm(this.q), hit = x => !q || nm(x.u).includes(q) || nm(x.t).includes(q) || (x.al || []).some(a => nm(a) === q);
+      return this.groupsAll.filter(g => !this.g || g === this.g).map(g => ({ k: g, t: g === OFFICE ? OFFICE + ' กฟน.3' : 'จังหวัด' + g.replace('กฟจ.', ''), l: this.units.filter(x => x.g === g && hit(x)) })).filter(s => s.l.length);
+    },
+    line(x) { return [x.t, x.m ? x.m + (x.st ? ' (' + x.st + ')' : '') : 'ยังไม่มีข้อมูลผู้จัดการ'].filter(Boolean).join(' · '); },
+    icon(x) {
+      if (x.lv == null) return ''; if (x.lv >= 2) return '⛈'; const w = x.wc;
+      return w == null ? (x.lv ? '🌧' : '🌤') : w >= 95 ? '⛈' : w >= 51 ? '🌧' : w >= 45 ? '🌫' : w === 3 ? '☁️' : w === 2 ? '⛅' : '☀️';
+    },
+    get all() { return this.d ? this.d.groups.flatMap(g => g.people) : []; },
+    get mgr() { return this.all.find(p => HEAD.test(p.pos || '')) || null; },
+    get deps() { return this.all.filter(p => DEP.test(p.pos || '')); },
+    get secs() {   // แผนก = พนักงาน + ลูกจ้างของแผนกเดียวกัน · หัวหน้า = หผ. คนแรก
+      const o = {}, l = [];
+      (this.d ? this.d.groups : []).forEach(g => { const k = g.sec.replace(/ · ลูกจ้าง$/, ''); if (!k || /^(ผู้บริหาร \/ ส่วนกลาง|ไม่ระบุแผนก|ลูกจ้าง)$/.test(k)) return;
+        if (!o[k]) { o[k] = { k: k, n: 0, hp: '' }; l.push(o[k]); } o[k].n += g.people.length; const h = g.people.find(p => /^หผ/.test(p.pos || '')); if (h && !o[k].hp) o[k].hp = this.full(h); });
+      return l;
+    },
+    get org() { return this.d && /^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+$/.test(this.d.org || '') ? this.d.org + '=w3590' : ''; },
+    full(p) { return ((p.name || '') + ' ' + (p.surname || '')).trim(); },
+    ini(p) { return String(p.name || '?').replace(/^[เแโใไ]/, '').charAt(0); },
+    img(p, s) { const u = String(p.photo || ''); return !this.bad[p.id] && /^https:\/\/[^\s"'<>]+$/.test(u) ? u.replace(/=s120$/, '=s' + s) : ''; },
+    tel(p) { const t = String(p.mobile || '').replace(/\D/g, ''); return t.length >= 9 ? 'tel:' + t : ''; },
+    openUrl(url) { if (!/^https:\/\//.test(url || '')) return; liff.openWindow({ url: url, external: !/^https:\/\/(liff\.)?line\.me\//.test(url) }); },
+    nav() { this.openUrl('https://www.google.com/maps/dir/?api=1&destination=' + Number(this.d.lat) + ',' + Number(this.d.lng)); },
+    toast(t) { this.note = t; setTimeout(() => { this.note = ''; }, 2200); },
+    shareMsg() {   // ชื่อหน่วย · ชื่อหัวหน้าหน่วย · ปุ่มเปิดหน้า (ไม่มีเบอร์)
+      const m = this.mgr ? this.full(this.mgr) : (this.d.m || ''), url = 'https://liff.line.me/' + LIFF_ID + '/unit.html?u=' + encodeURIComponent(this.u);
+      const b = [{ type: 'text', text: '🏢 หน่วยงาน กฟน.3', size: 'xs', color: '#7A288A', weight: 'bold' }, { type: 'text', text: this.u, size: 'xl', weight: 'bold', color: '#2B0A33', wrap: true }];
+      if (m) b.push({ type: 'text', text: m + (this.mgr ? ' · ' + this.mgr.pos : ''), size: 'sm', color: '#555555', wrap: true });
+      return [{ type: 'flex', altText: 'หน่วยงาน ' + this.u, contents: { type: 'bubble', size: 'kilo', body: { type: 'box', layout: 'vertical', spacing: 'sm', contents: b },
+        footer: { type: 'box', layout: 'vertical', contents: [{ type: 'button', style: 'primary', color: '#5C1668', height: 'sm', action: { type: 'uri', label: 'เปิดหน้าหน่วย', uri: url } }] } } }];
+    },
+    async share() {
+      try {
+        const r = await liff.shareTargetPicker(this.shareMsg(), { isMultiple: true });
+        if (r && r.status === 'success') { this.toast('ส่งแล้ว'); api({ op: 'ev', ev: 'share', k: 'unit' }).catch(() => {}); }
+      } catch (e) { this.toast('ส่งไม่สำเร็จ ลองใหม่อีกครั้ง'); }
+    },
+  };
+}
+</script>
+</body>
+</html>

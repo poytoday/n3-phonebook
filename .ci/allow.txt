@@ -9,3 +9,4 @@ news.html:H2:static.line-scdn.net   # LIFF SDK edge/2 · เหตุผลเ�
 photo.html:H2:static.line-scdn.net   # LIFF SDK edge/2 · เหตุผลเดียวกัน (หน้าใหม่ I-46 รูปพนักงาน) · ผู้ใช้อนุมัติ 17/12/69
 me.html:H2:static.line-scdn.net   # LIFF SDK edge/2 · เหตุผลเดียวกัน (หน้าใหม่ I-47 ของฉัน) · ผู้ใช้อนุมัติ 22/12/69
 hr.html:H2:static.line-scdn.net   # LIFF SDK edge/2 · เหตุผลเดียวกัน (หน้าใหม่ I-51 งานบุคลากร) · ผู้ใช้อนุมัติ 22/12/69
+unit.html:H2:static.line-scdn.net   # LIFF SDK edge/2 · เหตุผลเดียวกัน (หน้าใหม่ I-54 หน่วยงาน) · ผู้ใช้อนุมัติ 28/12/69
