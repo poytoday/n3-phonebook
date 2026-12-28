@@ -58,6 +58,20 @@
   .btn { border: 0; border-radius: 12px; padding: 10px 16px; background: var(--p); color: #fff; font-weight: 600; font-size: 15px; }
   .btn.alt { background: #fff; color: var(--p); border: 1.5px solid var(--p); }
   .btn.gold { background: var(--g); color: var(--ink); }
+  /* I-56 แท็บ + ชั้นหนังสือ */
+  .tabs { display: flex; gap: 6px; margin-top: 8px; }
+  .tab { flex: 1; border: 0; border-radius: 10px; padding: 7px; background: rgba(255,255,255,.14); color: #fff; font-size: 14px; font-weight: 600; }
+  .tab.on { background: #fff; color: var(--p); }
+  .shelf { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; align-items: start; }
+  .book { min-width: 0; }
+  .book.year { grid-column: 1 / -1; width: 78%; justify-self: center; }
+  .cover { display: block; width: 100%; aspect-ratio: 210/297; border: 0; padding: 0; border-radius: 10px; overflow: hidden; background: var(--p); box-shadow: 0 3px 10px rgba(60,10,70,.22); }
+  .cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cover span { display: flex; height: 100%; align-items: center; justify-content: center; padding: 10px; color: #fff; font-weight: 700; line-height: 1.5; }
+  .bname { font-size: 14px; font-weight: 700; line-height: 1.4; margin-top: 7px; }
+  .blab { font-size: 12px; color: var(--mut); }
+  .bbtns { display: flex; gap: 6px; margin-top: 6px; }
+  .bbtns .btn { flex: 1; padding: 6px 4px; font-size: 13px; }
   /* อ่านเต็ม */
   .full { position: fixed; inset: 0; z-index: 80; background: var(--bg); overflow-y: auto; }
   .fhead { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; background: var(--p); color: #fff; padding: 10px 12px; }
@@ -87,14 +101,18 @@
       <h1>📰 ข่าว กฟน.3</h1>
       <button class="hbtn" type="button" x-show="st === 'ok'" @click="reload()">↻ อัปเดต</button>
     </div>
-    <div class="days" x-show="st === 'ok'">
+    <div class="tabs" x-show="st === 'ok'">
+      <button type="button" class="tab" :class="{ on: tab === 'news' }" @click="showTab('news')">📰 ข่าว</button>
+      <button type="button" class="tab" :class="{ on: tab === 'books' }" @click="showTab('books')">📖 ชั้นหนังสือ</button>
+    </div>
+    <div class="days" x-show="st === 'ok' && tab === 'news'">
       <template x-for="d in days" :key="d.d">
         <button type="button" class="day" :class="{ on: d.d === day && !q, none: !d.n }" @click="pickDay(d.d)">
           <span x-text="dayLabel(d.d)"></span><small x-text="d.n ? d.n + ' ข่าว' : '–'"></small>
         </button>
       </template>
     </div>
-    <div class="search" x-show="st === 'ok'">
+    <div class="search" x-show="st === 'ok' && tab === 'news'">
       <input type="search" placeholder="ค้นข่าว 7 วัน เช่น หน่วยงาน สถานที่ ชื่อโครงการ" maxlength="40" x-model="qIn" @input="typed()" aria-label="ค้นข่าว">
       <button class="x" type="button" x-show="qIn" @click="qIn = ''; q = ''" aria-label="ล้างคำค้น">×</button>
     </div>
@@ -119,8 +137,41 @@
     </div>
   </main>
 
+  <!-- ชั้นหนังสือ -->
+  <main x-show="st === 'ok' && tab === 'books'">
+    <div class="shelf" x-show="bst === 'load'">
+      <div class="sk" style="height:230px"></div><div class="sk" style="height:230px"></div>
+    </div>
+    <div class="state" x-show="bst === 'err'">
+      <div class="ic">⚠️</div>
+      <h2>เปิดชั้นหนังสือไม่สำเร็จ</h2>
+      <p>ลองใหม่อีกครั้ง</p>
+      <button class="btn alt" type="button" @click="loadBooks()">ลองใหม่</button>
+    </div>
+    <div class="state" x-show="bst === 'ok' && !books.length">
+      <div class="ic">📖</div>
+      <h2>ยังไม่มีเล่มที่เผยแพร่</h2>
+    </div>
+    <div class="shelf" x-show="bst === 'ok'">
+      <template x-for="b in books" :key="b.k">
+        <div class="book" :class="{ year: b.year }">
+          <button type="button" class="cover" @click="openExt(b.pdf)" :aria-label="'อ่าน ' + b.title + ' ' + b.label">
+            <img x-show="b.img && !bad[b.img]" :src="thumb(b.img, b.year ? 1000 : 600)" loading="lazy" alt="" @error="bad[b.img] = 1">
+            <span x-show="!b.img || bad[b.img]" x-text="b.title + ' · ' + b.label"></span>
+          </button>
+          <div class="bname" x-text="b.title"></div>
+          <div class="blab" x-text="b.label"></div>
+          <div class="bbtns">
+            <button class="btn" type="button" @click="openExt(b.pdf)">📄 เปิดอ่าน</button>
+            <button class="btn gold" type="button" x-show="canShare" @click="shareBook(b)">📤 แชร์</button>
+          </div>
+        </div>
+      </template>
+    </div>
+  </main>
+
   <!-- รายการข่าว -->
-  <div x-show="st === 'ok'">
+  <div x-show="st === 'ok' && tab === 'news'">
     <div class="chips" x-show="cats.length > 1">
       <button type="button" class="chip" :class="{ on: !cat }" @click="cat = ''">ทั้งหมด</button>
       <template x-for="c in cats" :key="c">
@@ -208,12 +259,26 @@ function deepId() {   // ลิงก์ลึก ?id= (LINE ส่งมาท�
     return ID_RE.test(id) ? id : '';
   } catch (e) { return ''; }
 }
+function deepTab() {   // ลิงก์ลึก ?tab=books (I-56)
+  try {
+    const u = new URLSearchParams(location.search); let t = u.get('tab') || '';
+    const st = u.get('liff.state'); if (!t && st) t = new URLSearchParams(st.replace(/^[^?]*\?/, '')).get('tab') || '';
+    return t === 'books' ? 'books' : 'news';
+  } catch (e) { return 'news'; }
+}
+function cleanBook(x) {
+  if (!x || typeof x !== 'object' || !/^[A-Za-z0-9_-]{1,40}$/.test(String(x.k))) return null;
+  const pdf = httpsOnly(x.pdf);
+  if (!/^https:\/\/drive\.google\.com\//.test(pdf)) return null;
+  return { k: String(x.k), title: str(x.title, 80), label: str(x.label, 40), img: IMG_RE.test(String(x.img)) ? String(x.img) : '', pdf, year: x.year === true };
+}
 const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
 
 document.addEventListener('alpine:init', () => {
   Alpine.data('newsApp', () => ({
     st: 'load', stIcon: '📰', stTitle: '', stMsg: '', stOa: '', stRetry: false,
     days: [], items: [], day: todayStr(), auto: '', _picked: false, _settled: false, cat: '', qIn: '', q: '', cur: null, bad: {}, canShare: false, toastMsg: '', _tok: '', _deep: deepId(),
+    tab: deepTab(), bst: '', books: [],
 
     get pool() { return this.q ? this.items : this.items.filter(it => it.d === this.day); },
     get cats() { const s = []; this.pool.forEach(it => { if (s.indexOf(it.cat) < 0) s.push(it.cat); }); return s; },
@@ -253,6 +318,7 @@ document.addEventListener('alpine:init', () => {
         this._tok = liff.getIDToken() || '';
         if (!this._tok) return this.fail('🔒', 'เข้าสู่ระบบไม่สำเร็จ', 'ลองปิดหน้านี้แล้วเปิดใหม่จากเมนู N3 Connect');
         await this.load();
+        if (this.st === 'ok' && this.tab === 'books') await this.loadBooks();
       } catch (e) {
         console.error(e);
         this.fail('⚠️', 'เปิดข่าวไม่สำเร็จ', 'ตรวจสอบอินเทอร์เน็ต แล้วลองใหม่อีกครั้ง', true);
@@ -267,7 +333,7 @@ document.addEventListener('alpine:init', () => {
       ss.set(SS_KEY, JSON.stringify({ days: this.days, items: this.items }));
       console.log('[N3NEWS] โหลด ' + ((Date.now() - T0) / 1000).toFixed(1) + ' วิ · ' + this.items.length + ' ข่าว');
     },
-    async reload() { if (!this._tok) return location.reload(); this.st = this.items.length ? 'ok' : 'load'; try { await this.load(); this.toast('อัปเดตแล้ว'); } catch (e) { this.fail('⚠️', 'อัปเดตไม่สำเร็จ', 'ลองใหม่อีกครั้ง', true); } },
+    async reload() { if (!this._tok) return location.reload(); this.st = this.items.length ? 'ok' : 'load'; try { await this.load(); if (this.tab === 'books') await this.loadBooks(); this.toast('อัปเดตแล้ว'); } catch (e) { this.fail('⚠️', 'อัปเดตไม่สำเร็จ', 'ลองใหม่อีกครั้ง', true); } },
     denied(d) {
       if (d.error === 'not_friend') return this.fail('🔒', 'ใช้ได้เฉพาะเพื่อนของ N3 Connect', 'เพิ่มเพื่อน LINE "N3 Connect" (และลงทะเบียนถ้าระบบขอ) แล้วเปิดหน้านี้ใหม่อีกครั้ง', false, d.oa);
       if (d.error === 'bad_token' || d.error === 'no_token') return this.fail('🔒', 'การเข้าสู่ระบบหมดอายุ', 'ปิดหน้านี้แล้วเปิดใหม่จากเมนู N3 Connect', true);
@@ -293,6 +359,38 @@ document.addEventListener('alpine:init', () => {
         try { history.replaceState(null, '', location.pathname); } catch (e) {}
         if (it) { this.day = it.d; this.open(it); } else this.toast('ข่าวนี้เกิน 7 วันแล้ว · แสดงข่าววันนี้แทน');
       }
+    },
+    // I-56: ดึงชั้นหนังสือตอนแตะแท็บเท่านั้น
+    showTab(t) { this.tab = t; window.scrollTo(0, 0); if (t === 'books' && this.bst !== 'ok') this.loadBooks(); },
+    async loadBooks() {
+      if (!this._tok || this.bst === 'load') return;
+      this.bst = 'load';
+      try {
+        const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'liffPhonebook', idToken: this._tok, op: 'mag' }) });
+        const d = await r.json();
+        if (!d || !d.ok) { this.bst = 'err'; return; }
+        this.books = (Array.isArray(d.items) ? d.items : []).slice(0, 60).map(cleanBook).filter(Boolean);
+        this.bst = 'ok';
+      } catch (e) { this.bst = 'err'; }
+    },
+    async shareBook(b) {
+      if (!this.canShare || !b) return;
+      const name = (b.title + ' ' + b.label).trim();
+      const bubble = { type: 'bubble', size: 'kilo',
+        body: { type: 'box', layout: 'vertical', contents: [
+          { type: 'text', text: '📖 ชั้นหนังสือ กฟน.3', size: 'xs', color: '#7A288A', weight: 'bold' },
+          { type: 'text', text: name, weight: 'bold', size: 'md', wrap: true, color: '#2B0A33', margin: 'sm' }] },
+        footer: { type: 'box', layout: 'vertical', contents: [{ type: 'button', style: 'primary', color: '#5C1668', height: 'sm', action: { type: 'uri', label: 'เปิดอ่าน', uri: b.pdf } }] } };
+      if (b.img && !this.bad[b.img]) bubble.hero = { type: 'image', url: 'https://lh3.googleusercontent.com/d/' + b.img + '=w1024', size: 'full', aspectRatio: '3:4', aspectMode: 'cover', action: { type: 'uri', uri: b.pdf } };
+      try {
+        const r = await liff.shareTargetPicker([{ type: 'flex', altText: name.slice(0, 60), contents: bubble }], { isMultiple: true });
+        if (r && r.status === 'success') {
+          this.toast('ส่งแล้ว');
+          fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'liffPhonebook', idToken: this._tok, op: 'ev', ev: 'share', k: 'news' }) }).catch(() => {});
+        }
+      } catch (e) { this.toast('ส่งไม่สำเร็จ ลองใหม่อีกครั้ง'); }
     },
     open(it) { this.cur = it; document.body.style.overflow = 'hidden'; },
     closeItem() { this.cur = null; document.body.style.overflow = ''; },
