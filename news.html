@@ -213,7 +213,7 @@ const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { retu
 document.addEventListener('alpine:init', () => {
   Alpine.data('newsApp', () => ({
     st: 'load', stIcon: '📰', stTitle: '', stMsg: '', stOa: '', stRetry: false,
-    days: [], items: [], day: todayStr(), cat: '', qIn: '', q: '', cur: null, bad: {}, canShare: false, toastMsg: '', _tok: '', _deep: deepId(),
+    days: [], items: [], day: todayStr(), auto: '', _picked: false, _settled: false, cat: '', qIn: '', q: '', cur: null, bad: {}, canShare: false, toastMsg: '', _tok: '', _deep: deepId(),
 
     get pool() { return this.q ? this.items : this.items.filter(it => it.d === this.day); },
     get cats() { const s = []; this.pool.forEach(it => { if (s.indexOf(it.cat) < 0) s.push(it.cat); }); return s; },
@@ -223,7 +223,7 @@ document.addEventListener('alpine:init', () => {
         a = a.filter(it => { const h = (it.title + ' ' + it.text + ' ' + it.place + ' ' + it.unit + ' ' + it.cat).toLowerCase(); return ws.every(w => h.indexOf(w) >= 0); }); }
       return a;
     },
-    get listNote() { return this.q ? 'ผลค้น "' + this.q + '" ใน 7 วัน · ' + this.list.length + ' ข่าว' : (this.list.length ? this.dayLong(this.day) + ' · ' + this.list.length + ' ข่าว' : ''); },
+    get listNote() { return this.q ? 'ผลค้น "' + this.q + '" ใน 7 วัน · ' + this.list.length + ' ข่าว' : (this.list.length ? (this.day === this.auto ? 'วันนี้ยังไม่มีข่าว · แสดงข่าวล่าสุด · ' : '') + this.dayLong(this.day) + ' · ' + this.list.length + ' ข่าว' : ''); },
     get prevDay() { const i = this.days.findIndex(d => d.d === this.day); const r = this.days.slice(i + 1).find(d => d.n); return r ? r.d : ''; },
     get prevDayLabel() { return this.prevDay ? 'ดูข่าว' + (this.dayLabel(this.prevDay) === 'เมื่อวาน' ? 'เมื่อวาน' : 'วันที่ ' + this.dayShort(this.prevDay)) : ''; },
     get emptyTitle() { return this.q ? 'ไม่พบข่าวที่ตรงกับคำค้น' : (this.day === todayStr() ? 'ยังไม่มีข่าววันนี้' : 'ไม่มีข่าวในวันนี้'); },
@@ -239,7 +239,7 @@ document.addEventListener('alpine:init', () => {
     toast(t) { this.toastMsg = t; clearTimeout(this._tt); this._tt = setTimeout(() => this.toastMsg = '', 2400); },
     fail(icon, title, msg, retry, oa) { if (this.items.length && retry) { this.toast(title); return; } this.st = 'err'; this.stIcon = icon; this.stTitle = title; this.stMsg = msg; this.stRetry = !!retry; this.stOa = httpsOnly(oa); },
     typed() { clearTimeout(this._qt); this._qt = setTimeout(() => { this.q = str(this.qIn, 40).replace(/[<>]/g, ''); this.cat = ''; }, 250); },
-    pickDay(d) { this.day = d; this.cat = ''; this.qIn = ''; this.q = ''; window.scrollTo(0, 0); },
+    pickDay(d) { this.day = d; this.auto = ''; this._picked = true; this.cat = ''; this.qIn = ''; this.q = ''; window.scrollTo(0, 0); },
 
     async start() {
       const boot = document.getElementById('boot'); if (boot) boot.hidden = true;
@@ -279,6 +279,13 @@ document.addEventListener('alpine:init', () => {
       this.days = cleanDays(d.days);
       this.items = (Array.isArray(d.items) ? d.items : []).slice(0, 140).map(cleanItem).filter(Boolean);
       if (!this.days.length) this.days = [{ d: todayStr(), n: this.items.filter(i => i.d === todayStr()).length }];
+      // I-53: ยังไม่ได้เลือกวันและวันนี้ไม่มีข่าว → วันล่าสุดที่มีข่าว (ข้อมูลใน session ยังไม่ล็อกวัน · ↻ ไม่ย้ายวันที่เลือก)
+      if (!this._picked && !this._settled && !this._deep) {
+        const t = todayStr(), now = this.days.find(x => x.d === t), last = this.days.find(x => x.n);
+        this.auto = (!now || !now.n) && last && last.d !== t ? last.d : '';
+        this.day = this.auto || t;
+      }
+      if (!cached) this._settled = true;
       if (!this.days.some(x => x.d === this.day)) this.day = this.days[0].d;
       this.st = 'ok';
       if (this._deep && !cached) {   // ?id= → เปิดข่าวนั้นทันที · ไม่พบ/เกิน 7 วัน = อยู่หน้ารายการวันนี้
