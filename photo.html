@@ -648,15 +648,15 @@ function hrPhoto() {
     // ---------- I-51 ค้นพนักงาน / แฟ้ม · รหัสส่งใน body เท่านั้น ห้ามใส่ใน URL ----------
     findNote() {
       const q = this.fq.trim(), num = /^[\d\s-]+$/.test(q);
-      if (!q) return 'พนักงานบางส่วนและลูกจ้างยังไม่มีรหัสในระบบ ให้ค้นด้วยชื่อแทนนะคะ';
-      if (num && !/^\d{6}$/.test(q)) return 'พิมพ์รหัสให้ครบ 6 หลัก';
+      if (!q) return 'บางคนยังไม่มีรหัสในระบบ ให้ค้นด้วยชื่อแทนนะคะ';
+      if (num && !/^\d{6,7}$/.test(q)) return 'พิมพ์รหัสให้ครบ (พนักงาน 6 หลัก · ลูกจ้าง 7 หลัก)';
       if (!num && q.length < 2) return 'พิมพ์ชื่ออย่างน้อย 2 ตัว';
       if (this.fdone !== q) return 'กำลังค้น…';
       return this.fitems.length ? (this.fmore ? 'แสดง 20 คนแรก พิมพ์ชื่อให้ยาวขึ้นเพื่อให้แคบลง' : '') : num ? 'ไม่พบรหัสนี้ในระบบ ลองค้นด้วยชื่อนะคะ' : 'ไม่พบชื่อนี้';
     },
     async doFind() {
       const q = this.fq.trim(), num = /^[\d\s-]+$/.test(q), n = ++this._fn; this.fitems = []; this.fdone = '';
-      if (num ? !/^\d{6}$/.test(q) : q.length < 2) return;
+      if (num ? !/^\d{6,7}$/.test(q) : q.length < 2) return;
       const d = await this.call({ sub: 'lookup', q }); if (n !== this._fn || this.view !== 'find') return;   // พิมพ์ต่อ/ออกจากหน้าแล้ว = ทิ้งผลเก่า
       if (!d.ok) return this.fail(d);
       if (d.file) return this.setFile(d.file);
