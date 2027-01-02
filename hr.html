@@ -63,7 +63,7 @@
         <div class="sec">ข้อมูลบุคลากร</div>
         <div class="menu">
           <button @click="go('man')"><span class="ic">👥</span>กำลังคน<small>พนักงาน/ลูกจ้าง รายหน่วย</small></button><button @click="go('retire')"><span class="ic">🎓</span>เกษียณ<small>รายชื่อตามปี</small></button>
-          <button @click="go('orders')"><span class="ic">📜</span>คำสั่งแต่งตั้ง<small>เดิม → ใหม่</small></button><button x-show="vacant" @click="go('vacant')"><span class="ic">🪑</span>ตำแหน่งว่าง<small>จากไฟล์ ERP</small></button>
+          <button @click="go('orders')"><span class="ic">📜</span>คำสั่งแต่งตั้ง<small>เดิม → ใหม่</small></button><button @click="go('board', { year: 2570 })"><span class="ic">🪑</span>ตำแหน่งว่างประจำปี<small>2570–2571 · คาดการณ์</small></button>
           <button @click="go('gap')"><span class="ic">⚠️</span>ข้อมูลไม่ครบ<small>รหัส · เบอร์ · รูป</small></button>
         </div>
       </div>
@@ -95,6 +95,29 @@
       <div class="card"><h2 x-text="'📜 ' + d.ref"></h2><div class="mut" x-text="'มีผล ' + d.at"></div>
         <div class="chips" style="margin-top:10px" x-show="d.items.some(x => x.n3) && d.items.some(x => !x.n3)"><button class="chip" :class="{ on: only }" @click="only = true">เฉพาะ กฟน.3</button><button class="chip" :class="{ on: !only }" @click="only = false">ทั้งหมด</button></div>
         <template x-for="(r, i) in ordRows()" :key="i"><div class="li tap" @click="open(r.name, '')"><b x-text="r.name"></b> <span class="mut" x-text="r.type + (r.unv ? ' (ยังไม่ทวน)' : '')"></span><div x-text="(r.from || '-') + ' → ' + (r.to || '-')"></div></div></template>
+      </div>
+    </template>
+
+    <!-- I-61 กระดานตำแหน่งว่างประจำปี -->
+    <template x-if="view === 'board'">
+      <div>
+        <div class="card"><h2>🪑 ตำแหน่งว่างประจำปี</h2>
+          <div class="chips"><template x-for="y in [2570, 2571]" :key="y"><button class="chip" :class="{ on: y === d.year }" @click="go('board', { year: y })" x-text="'ปี ' + y"></button></template></div>
+          <div class="nums"><div><b x-text="num(d.sum.exec)"></b><span>ตำแหน่งบริหาร</span></div><div><b x-text="num(d.sum.other)"></b><span>ตำแหน่งอื่น ระดับ 7+</span></div><div><b x-text="num(d.sum.check)"></b><span>ต้องตรวจสอบ</span></div></div>
+          <div style="margin-top:10px"><b>คาดการณ์จากการเกษียณ ยังไม่ใช่ประกาศตำแหน่งว่าง</b></div>
+          <div class="mut" x-text="'ปี ' + d.year + ' = ผู้ครองเกษียณ ' + d.ret + ' ตำแหน่งว่างตั้งแต่ ' + d.from + (d.sum.out ? ' · ไม่นับคนที่ย้ายออกนอก กฟน.3 แล้ว ' + d.sum.out + ' คน' : '')"></div>
+          <button class="btn ghost" x-show="d.vac" @click="go('vacant')" x-text="'ดูตำแหน่งที่ว่างอยู่แล้ว ' + d.vac"></button>
+        </div>
+        <div class="card">
+          <div class="chips"><template x-for="g in bGrps()" :key="g.k"><button class="chip" :class="{ on: bg === g.k }" @click="bg = g.k" x-text="(g.k || 'ทั้งหมด') + ' ' + g.n"></button></template></div>
+          <select aria-label="เลือกหน่วย" @change="bu = $event.target.value"><option value="">ทุกหน่วย</option><template x-for="u in bUnits()" :key="u"><option :value="u" x-text="u"></option></template></select>
+          <div class="mut" style="margin-top:8px" x-text="bRows().length + ' ตำแหน่ง'"></div>
+          <template x-for="(r, i) in bRows()" :key="i"><div class="li tap" @click="open(r.name, r.unit)"><b x-text="r.pos"></b> <span class="badge" :class="{ warn: r.st === 'ต้องตรวจสอบ' }" x-text="r.st + (r.ref ? ' · ' + r.ref : '')"></span>
+            <div x-text="[r.sec, r.unit].filter(Boolean).join(' · ')"></div><div class="mut" x-text="'ว่างตั้งแต่ ' + d.from + ' · เหตุ เกษียณ'"></div><div class="mut" x-text="'ผู้ครองปัจจุบัน ' + r.name"></div></div></template>
+        </div>
+        <div class="card" x-show="d.check.length"><h2 x-text="'⚠️ ต้องตรวจสอบ ' + d.check.length + ' (ไม่นับรวม)'"></h2>
+          <template x-for="(r, i) in d.check" :key="i"><div class="li"><b x-text="r.name"></b><div class="mut" x-text="'ตามไฟล์เดิม ' + ([r.pos, r.unit].filter(Boolean).join(' · ') || '-')"></div><div class="warn" x-text="r.why"></div></div></template></div>
+        <div class="card"><h2>ยังไม่รวมในหน้านี้</h2><template x-for="g in d.gaps" :key="g"><div class="li mut" x-text="g"></div></template></div>
       </div>
     </template>
 
@@ -138,7 +161,7 @@ async function api(body) {
 }
 function hrDesk() {
   return {
-    view: 'load', d: null, vacant: false, only: true, stack: [], here: null, toast: '', msg: { ic: '', t: '', d: '', btn: '', act: null }, _n: 0,
+    view: 'load', d: null, bd: {}, bg: '', bu: '', only: true, stack: [], here: null, toast: '', msg: { ic: '', t: '', d: '', btn: '', act: null }, _n: 0,
     num(n) { return Number(n || 0).toLocaleString('th-TH'); },
     say(t) { this.toast = t; clearTimeout(this._t); this._t = setTimeout(() => this.toast = '', 3200); },
     show(ic, t, d, btn, act) { this.stack = []; this.msg = { ic, t, d, btn: btn || '', act: act || null }; this.view = 'msg'; },
@@ -157,21 +180,24 @@ function hrDesk() {
         TOKEN = liff.getIDToken(); if (!TOKEN) return this.show('🔒', 'เข้าสู่ระบบไม่สำเร็จ', 'ปิดหน้านี้แล้วเปิดใหม่จากแชต N3 Connect');
       } catch (e) { return this.show('⚠️', 'เปิดหน้านี้ไม่สำเร็จ', 'เปิดจากแอป LINE ในมือถือ แล้วลองใหม่อีกครั้ง', 'ลองใหม่', () => location.reload()); }
       const d = await this.call({ sub: 'home' }); if (!d.ok || d.desk !== 1) return this.fail(d);
-      this.vacant = d.vacant;
       let s = null; if (/[?&]b=1/.test(location.search)) try { s = JSON.parse(sessionStorage.getItem('hrdesk') || 'null'); } catch (e) {}   // กลับจากแฟ้ม → หน้าเดิม (เก็บแค่ชื่อหน้า/หน่วย/ปี)
       if (s && s.here && s.here.v !== 'home') { this.stack = s.stack || []; this.load(s.here); } else this.home();
     },
     home() { this.stack = []; this.here = { v: 'home', a: {} }; this.view = 'home'; window.scrollTo(0, 0); },
-    go(v, a) { if (!(v === 'retire' && this.here.v === 'retire')) this.stack.push(this.here); this.load({ v, a: a || {} }); },
+    go(v, a) { if (!(['retire', 'board'].includes(v) && this.here.v === v)) this.stack.push(this.here); this.load({ v, a: a || {} }); },
     back() { const p = this.stack.pop(); if (!p || p.v === 'home') this.home(); else this.load(p); },
     async load(h) {
-      const n = ++this._n; this.view = 'load'; this.here = h; this.only = true;
-      const d = await this.call(Object.assign({ sub: h.v }, h.a)); if (n !== this._n) return;
+      const n = ++this._n; this.view = 'load'; this.here = h; this.only = true; this.bg = this.bu = '';
+      const d = (h.v === 'board' && this.bd[h.a.year]) || await this.call(Object.assign({ sub: h.v }, h.a)); if (n !== this._n) return;
       if (!d.ok || d.desk !== 1) return this.fail(d);
+      if (h.v === 'board') this.bd[h.a.year] = d;   // โหลดครั้งเดียวต่อปี
       if (h.v === 'order') this.only = d.items.some(x => x.n3);
       this.d = d; this.view = h.v; window.scrollTo(0, 0);
     },
     ordRows() { return this.d.items.filter(x => !this.only || x.n3); },
+    bRows() { return this.d.items.filter(x => (!this.bg || x.grp === this.bg) && (!this.bu || x.unit === this.bu)); },
+    bGrps() { const a = this.d.items; return [{ k: '', n: a.length }].concat(['ฝ่าย', 'กอง', 'ผู้จัดการ', 'หผ.', 'ชผ.', 'อื่น ๆ'].map(k => ({ k, n: a.filter(x => x.grp === k).length })).filter(g => g.n)); },
+    bUnits() { return [...new Set(this.d.items.map(x => x.unit))].sort((a, b) => a.localeCompare(b, 'th')); },
     keep() { try { sessionStorage.setItem('hrdesk', JSON.stringify({ here: this.here, stack: this.stack })); } catch (e) {} },
     photo(tab, t) { this.keep(); location.href = './photo.html?m=review&tab=' + tab + '&from=hr' + (t ? '&t=' + t : ''); },   // t = โทเคนสุ่ม 10 นาที · ห้ามใส่รหัสใน URL
     async open(n, u) {

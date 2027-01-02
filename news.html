@@ -72,6 +72,19 @@
   .blab { font-size: 12px; color: var(--mut); }
   .bbtns { display: flex; gap: 6px; margin-top: 6px; }
   .bbtns .btn { flex: 1; padding: 6px 4px; font-size: 13px; }
+  /* I-55 / I-62 ส่งข่าว */
+  .form label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
+  .form input[type=text], .form input[type=date], .form select, .form textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; font: inherit; font-size: 15px; color: var(--ink); background: #fff; }
+  .form textarea { min-height: 150px; line-height: 1.6; }
+  .pics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .pics div { position: relative; width: 78px; height: 78px; }
+  .pics img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+  .pics button { position: absolute; top: -6px; right: -6px; border: 0; border-radius: 50%; width: 24px; height: 24px; background: var(--ink); color: #fff; }
+  .chk { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; line-height: 1.5; margin: 12px 0; }
+  .chk input { width: 20px; height: 20px; flex: 0 0 auto; }
+  .row2 { display: flex; gap: 8px; margin: 8px 0; } .row2 .btn { flex: 1; }
+  .box { background: #fff; border-radius: 12px; padding: 10px 12px; margin: 8px 0; font-size: 14px; line-height: 1.5; }
+  .err { color: #C53030; font-size: 14px; margin: 8px 0; }
   /* อ่านเต็ม */
   .full { position: fixed; inset: 0; z-index: 80; background: var(--bg); overflow-y: auto; }
   .fhead { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; background: var(--p); color: #fff; padding: 10px 12px; }
@@ -104,6 +117,7 @@
     <div class="tabs" x-show="st === 'ok'">
       <button type="button" class="tab" :class="{ on: tab === 'news' }" @click="showTab('news')">📰 ข่าว</button>
       <button type="button" class="tab" :class="{ on: tab === 'books' }" @click="showTab('books')">📖 ชั้นหนังสือ</button>
+      <button type="button" class="tab" x-show="tab === 'send'" :class="{ on: tab === 'send' }">✍️ ส่งข่าว</button>
     </div>
     <div class="days" x-show="st === 'ok' && tab === 'news'">
       <template x-for="d in days" :key="d.d">
@@ -167,6 +181,62 @@
           </div>
         </div>
       </template>
+    </div>
+  </main>
+
+  <!-- I-55 / I-62 ส่งข่าว (นักข่าว/แอดมิน · เซิร์ฟเวอร์ตรวจสิทธิ์ทุกครั้ง) -->
+  <main class="form" x-data="sendApp" x-show="st === 'ok' && tab === 'send'" @n3tok.window="boot($event.detail)">
+    <div class="state" x-show="fs !== 'ok'">
+      <div class="ic" x-text="fs === 'load' ? '⏳' : '🔒'"></div>
+      <h2 x-text="fs === 'load' ? 'กำลังเปิด…' : fsMsg"></h2>
+    </div>
+    <div x-show="fs === 'ok'">
+      <div class="box"><b x-text="prov ? '📍 นักข่าว จ.' + prov : (admin ? '🛠 แอดมิน' : '📣 นักข่าวเขต')"></b>
+        <div x-text="prov ? 'กดเผยแพร่แล้วขึ้นหน้าข่าวทันที' : (admin ? 'เลือกจังหวัด = เผยแพร่ทันที · ไม่เลือก = เข้าข่าวเขต' : 'ส่งแล้วรอสรุปและเผยแพร่ตามปกติ')"></div></div>
+      <label x-show="admin">จังหวัด</label>
+      <select x-show="admin" x-model="f.prov"><option value="">ข่าวเขต (ไม่ระบุจังหวัด)</option><template x-for="p in provs" :key="p"><option :value="p" x-text="p"></option></template></select>
+      <label>หัวข้อข่าว *</label><input type="text" maxlength="80" x-model="f.headline" @input="keep()">
+      <label>วันที่จัดงาน *</label><input type="date" x-model="f.day" @change="keep()">
+      <label>สถานที่</label><input type="text" maxlength="120" x-model="f.place" @input="keep()">
+      <label x-text="isProv ? 'หน่วยงาน *' : 'หน่วยงาน'"></label><input type="text" maxlength="60" x-model="f.unit" @input="keep()" placeholder="เช่น กฟจ.ลพบุรี">
+      <label>หมวด</label><select x-model="f.category"><template x-for="c in cats" :key="c"><option :value="c" x-text="c"></option></template></select>
+      <label>เนื้อข่าว *</label><textarea maxlength="1500" x-model="f.body" @input="keep()" placeholder="ใคร ทำอะไร ที่ไหน เมื่อไร"></textarea>
+      <label>รูป (ไม่เกิน 10)</label>
+      <input type="file" accept="image/*" multiple @change="pick($event)">
+      <div class="pics"><template x-for="(p, i) in pics" :key="p.key"><div><img :src="p.url" alt=""><button type="button" @click="drop(i)" aria-label="ลบรูป">×</button></div></template></div>
+      <div class="note" x-show="editId && oldN && !pics.length" x-text="'ใช้รูปเดิม ' + oldN + ' ใบ (เลือกรูปใหม่ = แทนทั้งชุด)'"></div>
+
+      <div class="box" x-show="preview"><div class="meta"><span class="cat" x-text="isProv ? '📍จ.' + curProv : f.category"></span><span x-text="f.day"></span></div>
+        <div class="ttl" x-text="f.headline"></div><div class="meta" x-text="[f.place, f.unit].filter(Boolean).join(' · ')"></div><div class="txt" x-text="f.body"></div></div>
+      <label class="chk" x-show="isProv"><input type="checkbox" x-model="confirm"><span>ตรวจแล้ว: ชื่อ ตำแหน่ง วันที่ถูกต้อง รูปใช้เผยแพร่ได้ และไม่มีข้อมูลลูกค้า</span></label>
+      <div class="err" x-show="err" x-text="err"></div>
+      <div class="row2">
+        <button class="btn alt" type="button" @click="preview = !preview" x-text="preview ? 'ซ่อนตัวอย่าง' : 'ดูตัวอย่าง'"></button>
+        <button class="btn alt" type="button" x-show="isProv" :disabled="busy" @click="submit('save')">เก็บเป็นร่าง</button>
+      </div>
+      <div class="row2">
+        <button class="btn" type="button" :disabled="busy || (isProv && !confirm)" @click="submit(isProv ? 'publish' : 'send')" x-text="busy ? busy : (isProv ? '📢 เผยแพร่เลย' : '📨 ส่งข่าว')"></button>
+        <button class="btn alt" type="button" x-show="editId" @click="reset()">ข่าวใหม่</button>
+      </div>
+
+      <div x-show="items.length"><label>ข่าวจังหวัด</label>
+        <template x-for="it in items" :key="it.id"><div class="box">
+          <div class="meta"><span class="cat" x-text="{ pub: 'เผยแพร่แล้ว', draft: 'ร่าง', off: 'ยกเลิก', lock: 'แอดมินปิด' }[it.status]"></span><span x-text="'จ.' + it.prov + ' · ' + it.day"></span></div>
+          <div x-text="it.headline"></div>
+          <div class="row2" x-show="it.status !== 'lock'">
+            <button class="btn alt" type="button" @click="edit(it)">แก้ไข</button>
+            <button class="btn alt" type="button" x-show="it.status === 'pub'" @click="off(it)">ยกเลิกเผยแพร่</button>
+          </div></div></template></div>
+
+      <div x-show="mine.length"><label>ข่าวที่ฉันส่งวันนี้</label>
+        <template x-for="(m, i) in mine" :key="i"><div class="box"><div x-text="m.text || ('รูป ' + m.nimg + ' ใบ')"></div>
+          <button class="btn alt" type="button" x-show="m.id" @click="del(m)">ลบ</button></div></template></div>
+
+      <div x-show="digests.length"><label>ฉบับรายวันของเขต</label>
+        <template x-for="d in digests" :key="d.day"><div class="box">
+          <b x-text="d.label + (d.pub ? ' · เผยแพร่แล้ว' : ' · ยังไม่เผยแพร่')"></b>
+          <template x-for="(h, i) in d.heads" :key="i"><div x-text="'• ' + h"></div></template>
+          <button class="btn alt" type="button" @click="daily(d)" x-text="d.pub ? 'ยกเลิกเผยแพร่' : 'เผยแพร่'"></button></div></template></div>
     </div>
   </main>
 
@@ -263,7 +333,7 @@ function deepTab() {   // ลิงก์ลึก ?tab=books (I-56)
   try {
     const u = new URLSearchParams(location.search); let t = u.get('tab') || '';
     const st = u.get('liff.state'); if (!t && st) t = new URLSearchParams(st.replace(/^[^?]*\?/, '')).get('tab') || '';
-    return t === 'books' ? 'books' : 'news';
+    return t === 'books' || t === 'send' ? t : 'news';
   } catch (e) { return 'news'; }
 }
 function cleanBook(x) {
@@ -274,7 +344,98 @@ function cleanBook(x) {
 }
 const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
 
+const SF_ERR = { missing: 'กรอกช่องที่มี * ให้ครบก่อนครับ', confirm: 'ติ๊กยืนยันก่อนเผยแพร่ครับ', has_number: 'มีเบอร์โทรหรือเลขยาวในข้อความ ช่วยลบออกก่อนครับ',
+  limit: 'วันนี้ส่งครบจำนวนแล้ว (10 ข่าว / 60 รูป)', locked: 'แอดมินปิดข่าวนี้ไว้ แก้ไม่ได้', forbidden: 'ไม่มีสิทธิ์ทำรายการนี้', slow_down: 'ทำรายการถี่ไป รอสักครู่ครับ',
+  no_prov: 'เลือกจังหวัดก่อนครับ', bad_img: 'รูปนี้ใช้ไม่ได้ ลองเลือกรูปอื่น', not_found: 'ไม่พบรายการนี้', not_reporter: 'หน้านี้สำหรับนักข่าว กฟน.3', bad_prov: 'ข้อมูลจังหวัดของคุณไม่ถูกต้อง แจ้งแอดมินครับ' };
+const newDraft = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join('');
+const blank = () => ({ prov: '', headline: '', day: todayStr(), place: '', unit: '', category: 'อื่นๆ', body: '' });
+function shrink(file) {   // ย่อด้านยาว ≤1600px เป็น JPEG (ข้อมูล EXIF/GPS หลุดออก)
+  return new Promise((ok, no) => { const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.82)); };
+    im.onerror = () => { URL.revokeObjectURL(u); no(new Error('img')); }; im.src = u; });
+}
 document.addEventListener('alpine:init', () => {
+  Alpine.data('sendApp', () => ({
+    fs: 'load', fsMsg: '', _tok: '', admin: false, prov: '', provs: [], cats: [], items: [], mine: [], digests: [],
+    f: blank(), draft: newDraft(), editId: '', oldN: 0, pics: [], iset: '', sent: false, confirm: false, preview: false, busy: '', err: '',
+    get curProv() { return this.prov || (this.admin ? this.f.prov : ''); },
+    get isProv() { return !!this.curProv; },
+    async call(act, extra) {
+      const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ action: 'liffPhonebook', idToken: this._tok, op: 'newsform', act }, extra || {})) });
+      return (await r.json()) || {};
+    },
+    async boot(tok) {
+      this._tok = tok;
+      const old = ss.get('n3send'); if (old) { try { Object.assign(this.f, JSON.parse(old)); } catch (e) {} }
+      await this.refresh();
+    },
+    async refresh() {
+      try {
+        const d = await this.call('init');
+        if (!d.ok) { this.fs = 'no'; this.fsMsg = SF_ERR[d.error] || 'เปิดหน้าส่งข่าวไม่สำเร็จ ลองใหม่อีกครั้ง'; return; }
+        this.admin = !!d.admin; this.prov = str(d.prov, 20); this.provs = d.provs || []; this.cats = d.cats || [];
+        this.items = d.items || []; this.mine = d.mine || []; this.digests = d.digests || [];
+        if (this.prov && !this.f.unit) this.f.unit = 'กฟจ.' + this.prov;
+        this.fs = 'ok';
+      } catch (e) { this.fs = 'no'; this.fsMsg = 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'; }
+    },
+    keep() { ss.set('n3send', JSON.stringify(this.f)); },
+    async pick(ev) {
+      const files = Array.from(ev.target.files || []); ev.target.value = '';
+      for (const file of files) {
+        if (this.pics.length >= 10) break;
+        try { const url = await shrink(file); this.pics.push({ key: newDraft(), url }); }
+        catch (e) { this.err = 'เปิดรูปบางใบไม่ได้ (ลองบันทึกเป็น JPEG ก่อน)'; }
+      }
+      this.sent = false; this.iset = newDraft();
+    },
+    drop(i) { this.pics.splice(i, 1); this.sent = false; this.iset = newDraft(); },
+    reset() { this.f = blank(); if (this.prov) this.f.unit = 'กฟจ.' + this.prov; this.draft = newDraft(); this.editId = ''; this.oldN = 0; this.pics = []; this.confirm = false; this.preview = false; this.err = ''; this.sent = false; ss.set('n3send', ''); },
+    edit(it) {
+      this.f = { prov: it.prov, headline: str(it.headline, 80), day: str(it.day, 10), place: str(it.place, 120), unit: str(it.unit, 60), category: it.category, body: String(it.body || '').slice(0, 1500) };
+      this.draft = String(it.id).slice(1); this.editId = it.id; this.oldN = it.nimg; this.pics = []; this.confirm = false; this.err = ''; this.sent = false; window.scrollTo(0, 0);
+    },
+    async upload() {
+      if (!this.pics.length || this.sent) return true;
+      // ชุดรูปเปลี่ยน → ใช้เลขร่างรูปใหม่ (ข่าวเดิมใช้ id เดิม)
+      for (let i = 0; i < this.pics.length; i++) {
+        this.busy = 'กำลังส่งรูป ' + (i + 1) + '/' + this.pics.length;
+        const d = await this.call('img', { draft: this.draft, iset: this.iset, i, data: this.pics[i].url.split(',')[1] });
+        if (!d.ok) { this.err = SF_ERR[d.error] || 'ส่งรูปไม่สำเร็จ กดใหม่อีกครั้ง'; return false; }
+      }
+      this.sent = true; return true;
+    },
+    async submit(act, force) {
+      if (this.busy) return;
+      this.err = '';
+      const fs = this.f;
+      if (act !== 'save' && (!fs.headline.trim() || !fs.day || !fs.body.trim() || (this.isProv && !fs.unit.trim()))) { this.err = SF_ERR.missing; return; }
+      this.busy = 'กำลังส่ง…';
+      try {
+        if (!(await this.upload())) return;
+        const d = await this.call(act, Object.assign({}, fs, { prov: this.curProv, draft: this.draft, iset: this.pics.length ? this.iset : '', confirm: this.confirm, force: !!force }));
+        if (!d.ok) {
+          if (d.error === 'dup') { this.busy = ''; if (window.confirm('มีหัวข้อนี้ใน 7 วันแล้ว เผยแพร่ต่อไหม')) return this.submit(act, true); return; }
+          this.err = SF_ERR[d.error] || 'ส่งไม่สำเร็จ ข้อความยังอยู่ กดใหม่ได้'; return;
+        }
+        const msg = act === 'publish' ? 'เผยแพร่แล้ว' : (act === 'save' ? 'เก็บร่างแล้ว' : 'ได้รับข่าวแล้ว');
+        this.reset(); await this.refresh(); alert(msg);
+      } catch (e) { this.err = 'เน็ตหลุด ข้อความยังอยู่ กดส่งใหม่ได้'; }
+      finally { this.busy = ''; }
+    },
+    async act(name, extra, ask) {
+      if (this.busy || !window.confirm(ask)) return;
+      this.busy = 'กำลังทำ…'; this.err = '';
+      try { const d = await this.call(name, extra); if (!d.ok) this.err = SF_ERR[d.error] || 'ทำไม่สำเร็จ'; await this.refresh(); }
+      catch (e) { this.err = 'เชื่อมต่อไม่ได้'; } finally { this.busy = ''; }
+    },
+    off(it) { return this.act('off', { id: it.id }, 'ยกเลิกเผยแพร่ข่าวนี้?'); },
+    del(m) { return this.act('del', { id: m.id }, 'ลบข่าวนี้?'); },
+    daily(d) { return this.act(d.pub ? 'unpub' : 'pub', { day: d.day }, (d.pub ? 'ยกเลิกเผยแพร่ ' : 'เผยแพร่ ') + d.label + '?'); }
+  }));
   Alpine.data('newsApp', () => ({
     st: 'load', stIcon: '📰', stTitle: '', stMsg: '', stOa: '', stRetry: false,
     days: [], items: [], day: todayStr(), auto: '', _picked: false, _settled: false, cat: '', qIn: '', q: '', cur: null, bad: {}, canShare: false, toastMsg: '', _tok: '', _deep: deepId(),
@@ -319,6 +480,7 @@ document.addEventListener('alpine:init', () => {
         if (!this._tok) return this.fail('🔒', 'เข้าสู่ระบบไม่สำเร็จ', 'ลองปิดหน้านี้แล้วเปิดใหม่จากเมนู N3 Connect');
         await this.load();
         if (this.st === 'ok' && this.tab === 'books') await this.loadBooks();
+        if (this.tab === 'send') window.dispatchEvent(new CustomEvent('n3tok', { detail: this._tok }));
       } catch (e) {
         console.error(e);
         this.fail('⚠️', 'เปิดข่าวไม่สำเร็จ', 'ตรวจสอบอินเทอร์เน็ต แล้วลองใหม่อีกครั้ง', true);
