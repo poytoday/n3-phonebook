@@ -164,12 +164,12 @@ function scanText(file, src, ruleTok, rulePii) {
       if (!allowed(f, ruleTok, m[0], lt)) add('fail', ruleTok, f, ln, `${label} (${mask(m[0])})`);
     }
   }
-  // เลข 6 หลักโดด (รูปแบบรหัสพนักงาน) ที่ไม่ลงท้าย 000 · ไม่นับสีแบบ #123456
-  const re6 = /(?<![\w.#$\/-])\d{6}(?![\w.])/g; let m;
+  // เลข 6–7 หลักโดด (รหัสพนักงาน 6 หลัก · ลูกจ้าง 7 หลัก) ที่ไม่ลงท้าย 000 · ไม่นับสีแบบ #123456
+  const re6 = /(?<![\w.#$\/-])\d{6,7}(?![\w.])/g; let m;
   while ((m = re6.exec(src))) {
     if (/000$/.test(m[0])) continue;
     const ln = lineOf(src, m.index), lt = lineText(src, ln);
-    if (!allowed(f, rulePii, m[0], lt)) add('fail', rulePii, f, ln, `เลข 6 หลักโดด รูปแบบรหัสพนักงาน (${mask(m[0])})`);
+    if (!allowed(f, rulePii, m[0], lt)) add('fail', rulePii, f, ln, `เลข ${m[0].length} หลักโดด รูปแบบรหัสพนักงาน/ลูกจ้าง (${mask(m[0])})`);
   }
   const reTel = /(?<![\d\w])0[689]\d[- ]?\d{3}[- ]?\d{4}(?!\d)/g;
   while ((m = reTel.exec(src))) {
